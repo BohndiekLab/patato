@@ -79,10 +79,11 @@ class IROIShape(ABC):
     @staticmethod
     def extract_roi_coords(roi_string: str) -> list:
         """
-        Extract the (x, y, z) coordinates from the pos or size string.
+        Extract the (x, y) coordinates from the pos or size string.
+        Depending on the ilabs version, there is also a z coordinate.
         """
-        roi_coords = re.findall(r"\((.*?)\)", roi_string)[0].split(", ")
-        return [float(c) for c in roi_coords]
+        roi_coords = re.findall(r"\((.*?)\)", roi_string)[0].split(",")
+        return [float(c) for c in roi_coords[:2]]
 
     @property
     def type(self) -> str:
