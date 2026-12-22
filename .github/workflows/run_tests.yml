@@ -18,16 +18,32 @@ env:
   PAT_DATA_FOLDER: ${{ github.workspace }}/data
 
 jobs:
-  build:
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ join(matrix.pythons, ' + ') }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
-        os: [ubuntu-latest, windows-latest, macos-15]
+        # Linux runners are plentiful and fast, so test every supported Python version there
+        # as separate parallel jobs. macOS (and, to a lesser extent, Windows) runners are
+        # scarce, so use a single job per OS that tests the two ends of the supported range
+        # one after the other, with uv managing the Python versions.
+        include:
+          - os: ubuntu-latest
+            pythons: ["3.11"]
+          - os: ubuntu-latest
+            pythons: ["3.12"]
+          - os: ubuntu-latest
+            pythons: ["3.13"]
+          - os: ubuntu-latest
+            pythons: ["3.14"]
+          - os: windows-latest
+            pythons: ["3.11", "3.14"]
+          - os: macos-15
+            pythons: ["3.11", "3.14"]
 
     env:
-      UV_PYTHON: ${{ matrix.python-version }}
+      PYTHONS: ${{ join(matrix.pythons, ' ') }}
       # Compile bytecode at install time (in parallel) rather than lazily on first import.
       UV_COMPILE_BYTECODE: 1
 
@@ -40,16 +56,28 @@ jobs:
       with:
         enable-cache: true
         # Key the cache on the lockfile (the default glob only matches requirements*.txt)
-        # and keep a separate cache per Python version, as wheels differ between versions.
+        # and keep a separate cache per set of Python versions, as wheels differ between versions.
         cache-dependency-glob: uv.lock
-        cache-suffix: ${{ matrix.python-version }}
-    - name: Install dependencies
-      # Only the test group: the default `dev` group (jupyterlab, sphinx, ...) is not needed to run tests.
-      run: uv sync --locked --no-default-groups --group test
-    - name: Linting
+        cache-suffix: ${{ join(matrix.pythons, '-') }}
+        # Also cache the uv-managed Python interpreters.
+        cache-python: true
+    - name: Lint and test
+      shell: bash
       run: |
-        uv run --no-sync ruff check --output-format=github --select=E9,F63,F7,F82 --target-version=py311 . # Should do wider tests in the future.
-    - name: Run tests
-      run: |
-        cd tests
-        uv run --no-sync python -m unittest
+        status=0
+        for v in $PYTHONS; do
+          echo "::group::Python $v"
+          # A separate environment per Python version, so uv does not rebuild one .venv each time.
+          export UV_PROJECT_ENVIRONMENT=".venv-$v"
+          # Only the test group: the default `dev` group (jupyterlab, sphinx, ...) is not needed to run tests.
+          if uv sync --locked --no-default-groups --group test --python "$v" \
+            && uv run --no-sync ruff check --output-format=github --select=E9,F63,F7,F82 --target-version=py311 . \
+            && (cd tests && uv run --no-sync python -m unittest); then
+            echo "Python $v: passed"
+          else
+            echo "::error::Tests failed on Python $v"
+            status=1
+          fi
+          echo "::endgroup::"
+        done
+        exit $status
