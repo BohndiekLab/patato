@@ -1,21 +1,6 @@
 Installation
 ================
-In order to use PATATO, you must have a Python environment set up on your computer. We recommend using uv (https://docs.astral.sh/uv/) to run Python. This will help you to avoid dependency conflicts. You can alternatively use Anaconda or virtual environments. 
-
-You can install patato with uv like so:
-
-.. code-block:: bash
-
-    uv add patato
-
-
-Or, using pip:
-
-.. code-block:: bash
-
-    pip install patato
-
-To setup support for GPU-based reconstruction, please follow the installation guide in the documentation.
+In order to use PATATO, you must have a Python environment set up on your computer. PATATO supports Python 3.11 to 3.14. We recommend using uv (https://docs.astral.sh/uv/) to run Python. This will help you to avoid dependency conflicts. You can alternatively use Anaconda or virtual environments.
 
 .. tip::
     If you are using Anaconda, you may wish to create a new environment before installing PATATO. This can be
@@ -35,7 +20,7 @@ Installation
 Option 1: Install using uv
 ------------------------------------------------------
 
-Once you have Python installed and uv setup, you can install PATATO using uv:
+Once you have Python installed and uv setup, you can install PATATO using uv. Pre-built wheels are published for Linux (x86_64), Windows and macOS (Apple silicon), so no compiler is needed on those platforms:
 
 .. code-block:: bash
    :caption: Install PATATO using uv.
@@ -59,7 +44,7 @@ To add GPU support, follow the guide on the JAX official guide here: (https://gi
 Option 3: Install from source
 ------------------------------------
 
-To install the most recent version of PATATO from GitHub:
+To install the most recent version of PATATO from GitHub (this builds a small C++ extension, so a C++ compiler is required):
 
 .. code-block:: bash
    :caption: Install PATATO from GitHub.
@@ -78,3 +63,15 @@ To install the development version of PATATO from GitHub and allow editing for d
         git clone https://github.com/BohndiekLab/patato
         cd patato
         pip install -e .
+
+Optional features
+------------------------------------
+
+Some features need extra packages, which can be installed as "extras":
+
+.. code-block:: bash
+
+    pip install "patato[ipasc]"   # export to the IPASC data format
+    pip install "patato[opencl]"  # OpenCL-accelerated reconstruction
+
+CuPy (for CUDA GPUs) is not installed as an extra because the right package depends on your CUDA version (for example ``cupy-cuda12x``).
