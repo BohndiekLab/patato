@@ -22,6 +22,32 @@ except Exception:
     cuda_enabled = False
 
 
+def resample_irf(irf: np.ndarray, nt: int) -> np.ndarray:
+    """
+    Resample an impulse response to match a time series that was interpolated in time.
+
+    Parameters
+    ----------
+    irf : np.ndarray
+        Impulse response, with zero delay at the central sample.
+    nt : int
+        Number of samples in the time series. If this is not a multiple of the length of the impulse response, the
+        impulse response is returned unchanged.
+
+    Returns
+    -------
+    np.ndarray
+        Impulse response with nt samples, zero delay at the central sample and the same sum.
+    """
+    n = irf.shape[0]
+    if nt <= n or nt % n != 0:
+        return irf
+    factor = nt // n
+    # Positions of the new samples, in units of the old ones
+    positions = n // 2 + (np.arange(nt) - nt // 2) / factor
+    return np.interp(positions, np.arange(n), irf, left=0, right=0) / factor
+
+
 class ModelBasedReconstruction(ReconstructionAlgorithm):
     """Model based reconstruction algorithm processor."""
 
@@ -280,13 +306,14 @@ class ModelBasedReconstruction(ReconstructionAlgorithm):
 
             do_irf = self.custom_params.get("do_irf", True)
             irf = kwargs.get("irf") if do_irf else None
-            if irf is not None:
-                irf = irf[:]
 
             nx = n_pixels[indices[0]]
             dx = field_of_view[indices[0]] / (nx - 1)
             x_0 = -field_of_view[indices[0]] / 2
             nt = signal.shape[-1]
+            if irf is not None:
+                # The preprocessor may have interpolated the signal in time
+                irf = resample_irf(np.asarray(irf[:]), nt)
 
             # Building the model is slow, so cache it for reuse
             key = (
