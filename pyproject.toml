@@ -139,6 +139,8 @@ dev = [
 ]
 test = [
     "coverage>=7.6.1",
+    # So that the IPASC tests run
+    "pacfish",
     "pytest>=8.3.5",
     "ruff>=0.6.4",
 ]

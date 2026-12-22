@@ -84,7 +84,7 @@ class iTheraMSOT(ReaderInterface):
                 wav = 0
                 z = self._get_scanner_z_position()[frame, wav]
                 run = self._get_run_numbers()[frame, wav]
-                repetition = self.get_repetition_numbers()[frame, wav]
+                repetition = self._get_repetition_numbers()[frame, wav]
 
                 # load roi points. invert y axis to match the coordinate system used in patato
                 roi_points = roi.scale_points(roi.discretize(), y_scale=-1)
@@ -398,7 +398,8 @@ class iTheraMSOT(ReaderInterface):
         ).replace(tzinfo=None)
 
     def _get_scan_times(self):
-        return self.scan_attrs["timestamp"]
+        # Recorded in 100 ns ticks
+        return self.scan_attrs["timestamp"] * 1e-7
 
     def _get_temperature(self):
         return self.scan_elements["TEMPERATURE"]

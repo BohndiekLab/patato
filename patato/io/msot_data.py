@@ -685,16 +685,12 @@ class PAData:
 
     @classmethod
     def from_hdf5(cls, filename: str | h5py.File, mode: str = "r"):
-        try:
-            file = h5py.File(filename, mode)
-        except TypeError:
-            file = filename
-        return cls(HDF5Reader(file), HDF5Writer(file))
+        reader = HDF5Reader(filename, mode)
+        return cls(reader, HDF5Writer(reader.file))
 
     def save_hdf5(self, filename: str):
-        file = h5py.File(filename, "a")
-        writer = HDF5Writer(file)
-        return writer.save_file(self.scan_reader)
+        with h5py.File(filename, "a") as file:
+            HDF5Writer(file).save_file(self.scan_reader)
 
     def save_to_hdf5(self, filename):
         return self.save_hdf5(filename)
