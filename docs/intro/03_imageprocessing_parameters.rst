@@ -58,7 +58,7 @@ Reconstruction Preset Parameters
 Reconstruction parameters can be controlled by passing in `--preset`. The default preset is a good starting point for
 most basic applications. It does a backprojection with a Hilbert transform. If a json file is passed in as a preset, you
 can control the reconstruction parameters. For example, you can change the band-pass filter, remove the Hilbert
-transform, change the pixel size, or use a Model-Based algorithm (implementation in progress).
+transform, change the pixel size, or use a model-based algorithm (experimental, see below).
 
 .. code-block:: json
     :caption: The default reconstruction preset.
@@ -79,6 +79,26 @@ transform, change the pixel size, or use a Model-Based algorithm (implementation
         "RECONSTRUCTION_NZ": 1, // Number of pixels in z
         "RECONSTRUCTION_PARAMS": {}, // Extra parameters for the reconstruction algorithm
         "RECONSTRUCTION_ALGORITHM": "Reference Backprojection" // Which reconstruction algorithm to use
+    }
+
+Envelope detection is off by default. To turn it on, set both ``"ENVELOPE_DETECTION"`` and ``"HILBERT_TRANSFORM"``
+to ``true``.
+
+Model-based reconstruction
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+To use model-based reconstruction, set ``"RECONSTRUCTION_ALGORITHM"`` to ``"Model Based Reconstruction"``. The model
+includes the impulse response and predicts the signal before any Hilbert transform, so turn both of those steps off in
+the preprocessing. Only square grids are supported.
+
+.. code-block:: json
+    :caption: The settings to change in the default preset for model-based reconstruction.
+
+    {
+        "IRF": false,
+        "HILBERT_TRANSFORM": false,
+        "RECONSTRUCTION_ALGORITHM": "Model Based Reconstruction",
+        "RECONSTRUCTION_PARAMS": {"regulariser": "identity", "reg_lambda": 1, "iter_lim": 10}
     }
 
 Unmixing Preset Parameters
