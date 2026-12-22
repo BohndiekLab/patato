@@ -147,5 +147,105 @@ class TestIPASCRoundTrip(unittest.TestCase):
         )
 
 
+@unittest.skipIf(pf is None, "pacfish is not installed")
+class TestIPASCExport(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        # Not a .hdf5 name, so the default output name must not overwrite it
+        self.source = str(self.folder / "scan.h5")
+        shutil.copy("test_data.hdf5", self.source)
+        self.make_measurements(3)
+
+    def make_measurements(self, frames):
+        """Give the scan a different value for every measurement."""
+        rng = np.random.default_rng(0)
+        with h5py.File(self.source, "a") as file:
+            self.replace(file, "raw_data", rng.integers(0, 1000, (frames, 2, 256, 50)))
+            self.replace(
+                file, "timestamp", np.arange(2.0 * frames).reshape(frames, 2) * 1e7
+            )
+            self.replace(
+                file, "TEMPERATURE", 30 + np.arange(2.0 * frames).reshape(frames, 2)
+            )
+            self.replace(file, "OverallCorrectionFactor", rng.random((frames, 2)) + 1)
+            self.replace(
+                file, "Z-POS", np.repeat(10.0 + np.arange(frames)[:, None], 2, axis=1)
+            )
+            for name in ["RUN", "REPETITION"]:
+                self.replace(file, name, np.zeros((frames, 2), dtype=int))
+            file.attrs["speedofsound"] = 1490.0
+
+    @staticmethod
+    def replace(file, name, value):
+        attributes = dict(file[name].attrs)
+        del file[name]
+        file[name] = value
+        file[name].attrs.update(attributes)
+
+    def test_single_frame(self):
+        from patato.io.ipasc.read_ipasc import IPASCInterface
+
+        self.make_measurements(1)
+        imported = PAData(IPASCInterface(self.export()))
+        np.testing.assert_allclose(imported.get_z_positions(), [[10.0, 10.0]])
+
+    def export(self):
+        from patato.io.ipasc import export_to_ipasc
+
+        export_to_ipasc(self.source)
+        return str(self.folder / "scan_ipasc.hdf5")
+
+    def test_export_follows_ipasc(self):
+        exported = pf.load_data(self.export())
+        self.assertEqual(exported.binary_time_series_data.shape, (256, 50, 2, 3))
+        np.testing.assert_allclose(
+            exported.get_acquisition_wavelengths(), [7.0e-7, 7.3e-7]
+        )
+        np.testing.assert_allclose(
+            exported.get_temperature(), 303.15 + np.arange(6.0).reshape(3, 2)
+        )
+        np.testing.assert_allclose(
+            exported.get_measurement_spatial_poses()[:, 1], [0.010, 0.011, 0.012]
+        )
+        np.testing.assert_allclose(
+            exported.get_measurement_time_stamps(), np.arange(6.0).reshape(3, 2)
+        )
+        for tag in pf.MetadataAcquisitionTags.TAGS:
+            value = exported.get_acquisition_meta_datum(tag)
+            if value is not None:
+                self.assertTrue(tag.evaluate_value_range(value), tag.tag)
+
+    def test_export_and_import(self):
+        from patato.io.ipasc.read_ipasc import IPASCInterface
+
+        original = PAData.from_hdf5(self.source)
+        self.addCleanup(original.close)
+        imported = PAData(IPASCInterface(self.export()))
+        for getter in [
+            "get_wavelengths",
+            "get_timestamps",
+            "get_overall_correction_factor",
+            "get_impulse_response",
+            "get_scan_geometry",
+            "get_z_positions",
+        ]:
+            np.testing.assert_allclose(
+                getattr(imported, getter)(), getattr(original, getter)(), err_msg=getter
+            )
+        np.testing.assert_allclose(
+            imported.scan_reader.get_temperature(),
+            original.scan_reader.get_temperature(),
+        )
+        np.testing.assert_array_equal(
+            imported.get_time_series().raw_data, original.get_time_series().raw_data
+        )
+        self.assertEqual(imported.get_speed_of_sound(), 1490.0)
+        self.assertEqual(
+            imported.get_sampling_frequency(), original.get_sampling_frequency()
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
