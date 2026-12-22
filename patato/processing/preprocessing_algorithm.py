@@ -117,7 +117,9 @@ class NumpyPreProcessor(TimeSeriesProcessingAlgorithm):
         new_time_series.attributes[PreprocessingAttributeTags.PROCESSING_ALGORITHM] = (
             self.get_algorithm_name()
         )
-        new_time_series.attributes[PreprocessingAttributeTags.WINDOW_SIZE] = self.window
+        new_time_series.attributes[PreprocessingAttributeTags.WINDOW_SIZE] = (
+            self.n_filter
+        )
         new_time_series.attributes[PreprocessingAttributeTags.ENVELOPE_DETECTION] = (
             self.absolute == "abs"
         )
