@@ -35,10 +35,17 @@ Note that running the tests currently modifies `tests/test_data.hdf5`. Please do
 
 ## Linting
 
-We use [ruff](https://docs.astral.sh/ruff/); the configuration is in `pyproject.toml`. From the patato root directory:
+We use [ruff](https://docs.astral.sh/ruff/) for linting and formatting; the configuration is in `pyproject.toml`. From the patato root directory:
 
 ```bash
-uv run ruff check .
+uv run ruff check .          # lint (add --fix to apply safe fixes)
+uv run ruff format .         # format
+```
+
+CI checks both. You can also run them automatically on every commit with [pre-commit](https://pre-commit.com/):
+
+```bash
+uvx pre-commit install
 ```
 
 ## Rebuilding the documentation
