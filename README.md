@@ -20,7 +20,7 @@ The tool supports many file formats, such as the International Photoacoustic Sta
 ## Getting Started
 In order to use PATATO, you must have a Python environment set up on your computer. We recommend using uv (https://docs.astral.sh/uv/) to run Python. This will help you to avoid dependency conflicts. You can alternatively use Anaconda or virtual environments.
 
-**We currently recommend running PATATO on Python version 3.12.**
+PATATO supports Python 3.11 to 3.14. **We currently recommend running PATATO on Python version 3.12.**
 
 You can install patato with uv like so:
 
@@ -34,7 +34,7 @@ Or, using pip:
 pip install patato
 ```
 
-To setup support for GPU-based reconstruction, please follow the installation guide in the documentation.
+To setup support for GPU-based reconstruction, please follow the [installation guide](https://patato.readthedocs.io/en/latest/intro/01_gettingstarted.html) in the documentation. Optional features are installed as extras, e.g. `pip install "patato[ipasc]"` for IPASC export and `pip install "patato[opencl]"` for OpenCL reconstruction.
 
 ## Citing PATATO
 
