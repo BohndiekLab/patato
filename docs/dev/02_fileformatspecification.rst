@@ -27,7 +27,10 @@ The root group contains the following datasets:
 * `TEMPERATURE` - (Optional) the temperature of the sample for each scan.
 * `Z-POS` - (Optional) the z-position of the detectors for each scan (if the detectors are moved during the scan).
 * `irf` - (Optional) the time-domain impulse response function for the detectors. Shape: (n samples, ).
-* `timestamp` - (Optional) the timestamp of each scan. Shape: (n frames, n wavelengths).
+* `timestamp` - (Optional) the timestamp of each scan, in units of 100 ns (iThera scans count from 1 January 0001).
+  Shape: (n frames, n wavelengths). PATATO converts these to seconds when it reads a file. Note that PATATO 0.7.0 and
+  earlier wrote seconds when saving a scan, so a file saved in that way has values that are too small by a factor of
+  10\ :sup:`7`.
 
 Additional dataset groups are used for results generated in PATATO. Each of them have sub-groups specified as follows:
 
