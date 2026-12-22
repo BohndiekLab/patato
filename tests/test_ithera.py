@@ -64,5 +64,8 @@ class TestITheraImport(unittest.TestCase):
         rois_1 = [roi.points for roi in pa_1.get_rois().values()]
         rois_2 = [roi.points for roi in pa_2.get_rois().values()]
         self.assertTrue(
-            all(np.allclose(roi1, roi2) for roi1, roi2 in zip(rois_1, rois_2, strict=False))
+            all(
+                np.allclose(roi1, roi2)
+                for roi1, roi2 in zip(rois_1, rois_2, strict=False)
+            )
         )

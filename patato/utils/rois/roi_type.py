@@ -9,7 +9,6 @@ from ...io.attribute_tags import ROITags
 from ...utils.mask_operations import generate_mask
 
 if TYPE_CHECKING:
-
     from ...core.image_structures.image_sequence import ImageSequence
 
 

@@ -38,7 +38,11 @@ class TestPreprocessing(unittest.TestCase):
         self.assertIsInstance(new_t, PATimeSeries)
         self.assertEqual(
             new_t.shape,
-            (*start_time_series.shape[:-2], start_time_series.shape[-2] * detector_factor, start_time_series.shape[-1] * time_factor),
+            (
+                *start_time_series.shape[:-2],
+                start_time_series.shape[-2] * detector_factor,
+                start_time_series.shape[-1] * time_factor,
+            ),
         )
         self.assertTrue(np.all(np.isclose(detectors_start[0], d["geometry"][0])))
         return new_t

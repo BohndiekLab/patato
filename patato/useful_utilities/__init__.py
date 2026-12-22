@@ -9,7 +9,6 @@ This module provides miscellaneous functions and classes that are useful for PAT
 They are largely independent of the other modules and minimally documented.
 """
 
-
 import numpy as np
 import pandas as pd
 
