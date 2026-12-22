@@ -89,8 +89,7 @@ Model-based reconstruction
 
 To use model-based reconstruction, set ``"RECONSTRUCTION_ALGORITHM"`` to ``"Model Based Reconstruction"``. The model
 includes the impulse response and predicts the signal before any Hilbert transform, so turn both of those steps off in
-the preprocessing. Time interpolation must also be off (a factor of 1), because the impulse response is not
-interpolated to match. Only square grids are supported.
+the preprocessing. Only square grids are supported.
 
 .. code-block:: json
     :caption: The settings to change in the default preset for model-based reconstruction.
@@ -98,7 +97,6 @@ interpolated to match. Only square grids are supported.
     {
         "IRF": false,
         "HILBERT_TRANSFORM": false,
-        "INTERPOLATE_TIME": 1,
         "RECONSTRUCTION_ALGORITHM": "Model Based Reconstruction",
         "RECONSTRUCTION_PARAMS": {"regulariser": "identity", "reg_lambda": 1, "iter_lim": 10}
     }
