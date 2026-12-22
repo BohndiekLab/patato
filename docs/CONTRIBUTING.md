@@ -56,4 +56,6 @@ If you contribute to the documentation, you can test that documentation will bui
 uv run sphinx-build -b html docs docs/_build/html
 ```
 
+The documentation tools are in the `docs` dependency group, so if you only want to build the docs you can install just those with `uv sync --no-default-groups --group docs`.
+
 This will build the documentation in html format in the `docs/_build/html` directory.
