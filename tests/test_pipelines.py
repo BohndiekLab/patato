@@ -4,17 +4,17 @@
 import unittest
 from os.path import join
 
+from test_make_dummy_dataset import make_dummy_dataset
+
 from patato import PreProcessor
 from patato.core.image_structures.reconstruction_image import Reconstruction
 from patato.core.image_structures.unmixed_image import UnmixedData
 from patato.data.get_example_datasets import get_patato_data_folder
 from patato.io.msot_data import PAData
-from patato.unmixing.spectra import OxyHaemoglobin, Haemoglobin
 from patato.recon import ReferenceBackprojection
+from patato.unmixing.spectra import Haemoglobin, OxyHaemoglobin
 from patato.unmixing.unmixer import SpectralUnmixer
 from patato.utils.pipeline import run_pipeline
-
-from test_make_dummy_dataset import make_dummy_dataset
 
 
 class TestPipelines(unittest.TestCase):

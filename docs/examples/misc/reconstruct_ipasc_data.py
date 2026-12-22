@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
-from patato.io.ipasc.read_ipasc import IPASCInterface
-from patato import DefaultMSOTPreProcessor, ReferenceBackprojection, PAData
 
+from patato import DefaultMSOTPreProcessor, PAData, ReferenceBackprojection
+from patato.io.ipasc.read_ipasc import IPASCInterface
 
 IPASC_data_file = r"H:\zurich_phantom_ring\ipasc\signal_P_5_1.hdf5"
 SOUND_SPEED = 1488

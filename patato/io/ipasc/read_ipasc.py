@@ -3,8 +3,10 @@
 #  License: MIT
 
 from os.path import split
-import pacfish as pf
+
 import numpy as np
+import pacfish as pf
+
 from ..hdf.fileimporter import ReaderInterface
 
 

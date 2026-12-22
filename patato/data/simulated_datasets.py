@@ -43,7 +43,8 @@ def generate_basic_model(ndet=256):
     tuple of array_like, array_like
     """
     try:
-        import cupy as cp
+        import cupy as cp  # noqa: F401  (availability check)
+
         from ..recon.model_based.cuda_implementation import get_model
 
         CUDA_ENABLED = True

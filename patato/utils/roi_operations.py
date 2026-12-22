@@ -2,7 +2,7 @@
 #  License: MIT
 
 from collections import defaultdict
-from typing import TYPE_CHECKING, Tuple
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -127,7 +127,7 @@ def get_rim_core_rois(roi_data: "ROI", distance: float, radius=False):
 
 
 def add_rim_core_data(
-    data: "PAData", base_roi: Tuple[str, str], distance: float, radius=False
+    data: "PAData", base_roi: tuple[str, str], distance: float, radius=False
 ):
-    roi_data: "ROI" = data.get_rois()[base_roi]
+    roi_data: ROI = data.get_rois()[base_roi]
     return get_rim_core_rois(roi_data, distance, radius)

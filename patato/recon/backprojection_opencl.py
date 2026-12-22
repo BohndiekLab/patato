@@ -3,7 +3,7 @@
 
 import logging
 import os
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -14,8 +14,8 @@ except ImportError:
     cl = None
     pyopencl = None
 
-from .reconstruction_algorithm import ReconstructionAlgorithm
 from ..core.image_structures.pa_time_data import PATimeSeries
+from .reconstruction_algorithm import ReconstructionAlgorithm
 
 
 def validate_opencl_input(

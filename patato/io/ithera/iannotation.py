@@ -1,8 +1,8 @@
 import json
-from pathlib import Path
-import re
 import math
+import re
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 import numpy as np
 
@@ -321,7 +321,7 @@ class IAnnotation:
         Load the iannotation file and parse the data.
         """
 
-        with open(self._file_path, "r") as json_file:
+        with open(self._file_path) as json_file:
             data = json.load(json_file)
 
         self._scan_hash = data.get("ScanHash", None)

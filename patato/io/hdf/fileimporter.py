@@ -4,7 +4,6 @@
 import copy
 from abc import ABCMeta, abstractmethod
 from collections import defaultdict
-from typing import Union, Tuple
 
 import dask.array as da
 import h5py
@@ -408,7 +407,7 @@ class WriterInterface(metaclass=ABCMeta):
 
     @abstractmethod
     def rename_roi(
-        self, old_name: Union[str, Tuple], new_name: str, new_position: str
+        self, old_name: str | tuple, new_name: str, new_position: str
     ) -> None:
         """
         Rename a region of interest.

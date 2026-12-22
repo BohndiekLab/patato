@@ -4,7 +4,6 @@
 import os
 from abc import ABC, abstractmethod
 from os.path import join
-from typing import Union
 
 import numpy as np
 
@@ -15,7 +14,7 @@ import numpy as np
 class Spectrum(ABC):
     @staticmethod
     @abstractmethod
-    def get_name() -> Union[str, None]:
+    def get_name() -> str | None:
         pass
 
     @staticmethod

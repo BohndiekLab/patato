@@ -2,17 +2,17 @@
 #  License: MIT
 
 from functools import partial
-from typing import Union, Tuple, Optional, Dict
 
 import numpy as np
-from patato.io.attribute_tags import PreprocessingAttributeTags
 from scipy.signal.windows import hann
+
+from patato.io.attribute_tags import PreprocessingAttributeTags
 
 from .processing_algorithm import TimeSeriesProcessingAlgorithm
 
 try:
-    import jax.numpy as jnp
     import jax
+    import jax.numpy as jnp
 except ImportError:
     jnp = None
     jax = None
@@ -68,11 +68,11 @@ def make_filter(
     fs: float,
     irf: Array,
     hilbert: bool,
-    lp_filter: Optional[float],
-    hp_filter: Optional[float],
+    lp_filter: float | None,
+    hp_filter: float | None,
     rise: float = 0.2,
     n_filter: int = 1024,
-    window: Optional[str] = None,
+    window: str | None = None,
 ):
     """
     Make the filter for the time series.
@@ -150,7 +150,7 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
     """Preprocesses MSOT time series data. Uses JAX in the background."""
 
     @staticmethod
-    def get_algorithm_name() -> Union[str, None]:
+    def get_algorithm_name() -> str | None:
         """
         Get the name of the algorithm.
 
@@ -161,7 +161,7 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
         return "Standard Preprocessor"
 
     @staticmethod
-    def get_hdf5_group_name() -> Union[str, None]:
+    def get_hdf5_group_name() -> str | None:
         """
         Return the name of the group in the HDF5 file.
 
@@ -178,11 +178,11 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
         detector_factor: int = 2,
         irf: bool = True,
         hilbert: bool = True,
-        lp_filter: Optional[float] = None,
-        hp_filter: Optional[float] = None,
+        lp_filter: float | None = None,
+        hp_filter: float | None = None,
         filter_window_size: int = 512,
         window: str = "hann",
-        absolute: Optional[str] = None,
+        absolute: str | None = None,
         universal_backprojection=False,
     ):
         # Initialise the preprocessor
@@ -289,7 +289,7 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
 
     def run(
         self, time_series, pa_data=None, irf=None, detectors=None, **kwargs
-    ) -> Tuple[PATimeSeries, Dict, Optional[list]]:
+    ) -> tuple[PATimeSeries, dict, list | None]:
         """
         Run the preprocessing step on a given time series and detectors. This allows batch processing,
         e.g. if the data doesn't fit into memory.

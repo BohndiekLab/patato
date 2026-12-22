@@ -1,13 +1,14 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
-from .. import ReconstructionAlgorithm
 
 # Add a loading bar
 from tqdm.auto import tqdm
+
+from .. import ReconstructionAlgorithm
 
 
 class SlowBackprojection(ReconstructionAlgorithm):

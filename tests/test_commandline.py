@@ -1,10 +1,10 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
+import argparse
 import unittest
 from pathlib import Path
 from unittest import mock
-import argparse
 
 
 class TestCommandLine(unittest.TestCase):

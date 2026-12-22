@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Tuple, Iterable
+from collections.abc import Iterable
 
 import numpy as np
 import xarray
@@ -150,7 +150,7 @@ class DataSequence(ProcessingResult, ABC):
     def imshow(
         self,
         ax=None,
-        roi_mask: Tuple["ROI", Iterable["ROI"]] = None,
+        roi_mask: tuple[ROI, Iterable[ROI]] = None,
         mask_roi=True,
         cmap=None,
         scale_kwargs=None,

@@ -2,21 +2,19 @@
 #  License: MIT
 
 import glob
+import warnings
 import xml.dom.minidom
-from os.path import split, join, exists
+from os.path import exists, join, split
 
 import numpy as np
 
-from ..attribute_tags import ReconAttributeTags
 from ...core.image_structures.reconstruction_image import Reconstruction
+from ...core.image_structures.ultrasound_image import Ultrasound
+from ...utils.rois.roi_type import ROI
+from ..attribute_tags import ReconAttributeTags
 from ..hdf.fileimporter import ReaderInterface
 from ..ithera import load_ithera_irf
 from ..ithera.iannotation import IAnnotation
-from ...utils.rois.roi_type import ROI
-
-import warnings
-
-from ...core.image_structures.ultrasound_image import Ultrasound
 
 
 def xml_to_dict(x):

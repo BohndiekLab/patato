@@ -1,12 +1,13 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
+from os.path import dirname, exists, join
+
 import numpy as np
 from scipy.sparse import csr_matrix, vstack
-
-from os.path import join, exists, dirname
-from .generate_model import calculate_element
 from tqdm.auto import tqdm
+
+from .generate_model import calculate_element
 
 
 def get_hash(*x):

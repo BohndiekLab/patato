@@ -75,7 +75,7 @@ jobs:
           export UV_PROJECT_ENVIRONMENT=".venv-$v"
           # Only the test group: the default `dev` group (jupyterlab, sphinx, ...) is not needed to run tests.
           if uv sync --locked --no-default-groups --group test --python "$v" \
-            && uv run --no-sync ruff check --output-format=github --select=E9,F63,F7,F82 --target-version=py311 . \
+            && uv run --no-sync ruff check --output-format=github . \
             && (cd tests && uv run --no-sync python -m unittest); then
             echo "Python $v: passed"
           else

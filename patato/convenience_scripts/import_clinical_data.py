@@ -4,7 +4,7 @@
 import argparse
 import glob
 from os import makedirs, system
-from os.path import join, split, exists
+from os.path import exists, join, split
 
 
 def init_argparse():

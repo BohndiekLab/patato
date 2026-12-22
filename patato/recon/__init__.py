@@ -8,7 +8,7 @@ Reconstruction module
 This module provides functions for reconstructing photoacoustic data.
 """
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from .backprojection_opencl import OpenCLBackprojection
 from .backprojection_reference import ReferenceBackprojection

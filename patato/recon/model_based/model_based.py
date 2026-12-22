@@ -1,20 +1,19 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
-from typing import Sequence
+import warnings
+from collections.abc import Sequence
 
 import numpy as np
 from pylops import MatrixMult
 from tqdm.auto import tqdm
 
-import warnings
-
+from ... import PAData
+from ...core.image_structures.pa_time_data import PATimeSeries
+from .. import ReconstructionAlgorithm
 from .cuda_implementation import get_model as get_model_gpu_single_c
 from .cuda_implementation_refraction import get_model as get_model_gpu_double_c
 from .numpy_implementation import get_model as get_model_cpu_single_c
-from .. import ReconstructionAlgorithm
-from ...core.image_structures.pa_time_data import PATimeSeries
-from ... import PAData
 
 try:
     cuda_enabled = True

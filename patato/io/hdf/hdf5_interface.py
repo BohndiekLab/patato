@@ -3,21 +3,23 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional, Sequence
+import json
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import h5py
 import numpy as np
+
 from ...core.image_structures.image_structure_types import IMAGE_DATA_TYPES
 from ...core.image_structures.pa_time_data import PATimeSeries
 from ...io.attribute_tags import (
     HDF5Tags,
+    ReconAttributeTags,
     ROITags,
     UnmixingAttributeTags,
-    ReconAttributeTags,
 )
-from ...io.hdf.fileimporter import WriterInterface, ReaderInterface
+from ...io.hdf.fileimporter import ReaderInterface, WriterInterface
 from ...utils.rois.roi_type import ROI
-import json
 
 if TYPE_CHECKING:
     import numpy as np
@@ -121,7 +123,7 @@ class HDF5Writer(WriterInterface):
         self.file.attrs[HDF5Tags.SCAN_NAME] = scan_name
         self.file[HDF5Tags.RAW_DATA].attrs[HDF5Tags.SCAN_NAME] = scan_name
 
-    def set_temperature(self, temperature: "np.ndarray"):
+    def set_temperature(self, temperature: np.ndarray):
         self.file.create_dataset(
             HDF5Tags.TEMPERATURE, data=temperature, compression="gzip"
         )
@@ -280,7 +282,7 @@ class HDF5Writer(WriterInterface):
                         self.file[HDF5Tags.REGIONS_OF_INTEREST][name_position]
                     )
 
-    def delete_recons(self, name=None, recon_groups: Optional[Sequence[str]] = None):
+    def delete_recons(self, name=None, recon_groups: Sequence[str] | None = None):
         """
         Delete some reconstructions.
 

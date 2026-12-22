@@ -1,11 +1,12 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
+import os
+
 import h5py
 import numpy as np
-from patato.data.get_example_datasets import get_patato_data_folder
 
-import os
+from patato.data.get_example_datasets import get_patato_data_folder
 
 
 def add_example_reconstruction(rs, shape):
