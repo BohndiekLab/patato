@@ -16,6 +16,7 @@ Or, using pip:
     pip install patato
 
 To setup support for GPU-based reconstruction, please follow the installation guide in the documentation.
+
 .. tip::
     If you are using Anaconda, you may wish to create a new environment before installing PATATO. This can be
     done by running the following command in the Anaconda prompt:
