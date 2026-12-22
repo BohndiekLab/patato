@@ -11,10 +11,10 @@ from ..hdf.fileimporter import ReaderInterface
 
 
 class IPASCInterface(ReaderInterface):
-    """An interface for iThera MSOT datasets."""
+    """An interface for datasets in the IPASC format."""
 
     def _get_rois(self):
-        pass
+        return {}
 
     def _get_segmentation(self):
         return None
@@ -39,34 +39,56 @@ class IPASCInterface(ReaderInterface):
         self.geometry = self.pa_data.get_detector_position()
         self.nsamples = self.nwavelengths * self.nframes
 
+    def _per_measurement(self, value, default):
+        """Return metadata with the shape that PATATO uses, [frames, wavelengths]."""
+        shape = (self.nframes, self.nwavelengths)
+        if value is None:
+            return np.full(shape, default)
+        value = np.asarray(value)
+        if value.size == 1:
+            return np.full(shape, value.item())
+        if value.shape == (self.nframes,):
+            return np.repeat(value[:, None], self.nwavelengths, axis=1)
+        if value.size == self.nframes * self.nwavelengths:
+            return value.reshape(shape)
+        raise ValueError(
+            f"Cannot convert IPASC metadata of shape {value.shape} to {shape}."
+        )
+
     def get_n_samples(self):
         return self.nsamples
 
     def _get_wavelengths(self):
-        if len(self.pa_data.get_acquisition_wavelengths().shape) == 0:
-            return [self.pa_data.get_acquisition_wavelengths().item()]
-        return self.pa_data.get_acquisition_wavelengths()
+        wavelengths = np.atleast_1d(self.pa_data.get_acquisition_wavelengths())
+        # IPASC specifies metres, PATATO uses nanometres
+        if np.all(wavelengths < 1e-3):
+            wavelengths = wavelengths * 1e9
+        return wavelengths
 
     def _get_correction_factor(self):
-        return self.pa_data.get_overall_gain()
+        return self._per_measurement(self.pa_data.get_overall_gain(), 1.0)
 
     def get_impulse_response(self):
-        return self.pa_data.get_frequency_response()
+        # IPASC only has a frequency response, so use a delta function
+        irf = np.zeros((self.pa_data.binary_time_series_data.shape[1],))
+        irf[irf.shape[0] // 2] = 1
+        return irf
 
     def _get_repetition_numbers(self):
-        return self.nsamples
+        return np.zeros((self.nframes, self.nwavelengths), dtype=int)
 
     def _get_run_numbers(self):
-        return np.arange(1, self.nframes + 1)
+        return self._per_measurement(np.arange(1, self.nframes + 1), 0)
 
     def get_scan_datetime(self):
-        return None
+        # IPASC has no scan date
+        return np.nan
 
     def _get_scan_times(self):
-        return self.pa_data.get_measurement_time_stamps()
+        return self._per_measurement(self.pa_data.get_measurement_time_stamps(), np.nan)
 
     def _get_temperature(self):
-        return self.pa_data.get_temperature()
+        return self._per_measurement(self.pa_data.get_temperature(), np.nan)
 
     def _get_pa_data(self):
         raw_data = (
@@ -90,7 +112,7 @@ class IPASCInterface(ReaderInterface):
         return self.pa_data.get_detector_position()
 
     def _get_water_absorption(self):
-        return None
+        return np.zeros((self.nwavelengths,)), 0
 
     def get_us_data(self):
         return None
@@ -99,7 +121,13 @@ class IPASCInterface(ReaderInterface):
         return self.scan_name
 
     def _get_scanner_z_position(self):
-        return self.pa_data.get_measurement_spatial_poses()
+        poses = self.pa_data.get_measurement_spatial_poses()
+        if poses is not None:
+            poses = np.asarray(poses)
+            # Poses are [x, y, z, ...], PATATO's scan direction is y
+            if poses.ndim > 1 and poses.shape[-1] in (5, 6):
+                poses = poses[..., 1]
+        return self._per_measurement(poses, 0.0)
 
     def get_scan_comment(self):
         return ""

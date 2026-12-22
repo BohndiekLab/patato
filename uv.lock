@@ -2046,6 +2046,7 @@ docs = [
 ]
 test = [
     { name = "coverage" },
+    { name = "pacfish" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -2093,6 +2094,7 @@ docs = [
 ]
 test = [
     { name = "coverage", specifier = ">=7.6.1" },
+    { name = "pacfish" },
     { name = "pytest", specifier = ">=8.3.5" },
     { name = "ruff", specifier = ">=0.6.4" },
 ]

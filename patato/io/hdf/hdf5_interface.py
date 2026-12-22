@@ -113,8 +113,8 @@ class HDF5Writer(WriterInterface):
             self.file.close()
 
     def set_scan_datetime(self, datetime):
-        # Readers return nan if the scan has no date
-        if not isinstance(datetime, float):
+        # Readers return nan, None or 0 if the scan has no date
+        if datetime is not None and not isinstance(datetime, (int, float)):
             self.file.attrs[HDF5Tags.DATE] = str(datetime)
 
     def set_pa_data(self, raw_data):
@@ -390,6 +390,9 @@ class HDF5Reader(ReaderInterface):
         import dateutil.parser
 
         try:
+            # Older versions saved a missing date as "None"
+            if self.file.attrs[HDF5Tags.DATE] == "None":
+                return np.nan
             if isinstance(self.file.attrs[HDF5Tags.DATE], str):
                 return dateutil.parser.isoparse(self.file.attrs[HDF5Tags.DATE]).replace(
                     tzinfo=None
