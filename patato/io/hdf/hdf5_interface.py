@@ -103,14 +103,19 @@ class HDF5Writer(WriterInterface):
 
     def __init__(self, file):
         WriterInterface.__init__(self)
-        if isinstance(file, h5py.File):
-            self.file = file
-        else:
-            self.file = h5py.File(file, "a")
+        # Files that were passed in already open are left for the caller to close
+        self._owns_file = not isinstance(file, h5py.File)
+        self.file = h5py.File(file, "a") if self._owns_file else file
         self.overwrite = False  # TODO: implement this.
 
+    def close(self):
+        if self._owns_file:
+            self.file.close()
+
     def set_scan_datetime(self, datetime):
-        self.file.attrs[HDF5Tags.DATE] = str(datetime)
+        # Readers return nan if the scan has no date
+        if not isinstance(datetime, float):
+            self.file.attrs[HDF5Tags.DATE] = str(datetime)
 
     def set_pa_data(self, raw_data):
         if isinstance(raw_data, PATimeSeries):
@@ -147,8 +152,9 @@ class HDF5Writer(WriterInterface):
         )
 
     def set_scan_times(self, scan_times):
+        # Readers return seconds, the file stores 100 ns ticks
         self.file.create_dataset(
-            HDF5Tags.TIMESTAMP, data=scan_times, compression="gzip"
+            HDF5Tags.TIMESTAMP, data=scan_times * 1e7, compression="gzip"
         )
 
     def set_sensor_geometry(self, sensor_geometry):
@@ -179,7 +185,11 @@ class HDF5Writer(WriterInterface):
         subgroup = grp.require_group(
             image_data.get_hdf5_sub_name()
         )  # E.g. reconstruction method or something
-        name = str(len(subgroup.keys())) + image_data.algorithm_id  # E.g. "0" + "E"
+        number = len(subgroup)
+        # Still in use if another image was deleted before
+        while f"{number}{image_data.algorithm_id}" in subgroup:
+            number += 1
+        name = f"{number}{image_data.algorithm_id}"  # E.g. "0" + "E"
         dataset = subgroup.create_dataset(name, data=image_data.raw_data)
 
         # Copy attributes
@@ -262,7 +272,7 @@ class HDF5Writer(WriterInterface):
         renumber_group(roi_dataset[old_name[0]])
 
     def delete_rois(self, name_position=None, number=None):
-        if "/" in name_position and number is None:
+        if name_position is not None and "/" in name_position and number is None:
             name, number = name_position.split("/")
             name_position = name
 
@@ -366,12 +376,15 @@ class HDF5Reader(ReaderInterface):
                     )
         return output
 
-    def __init__(self, file):
+    def __init__(self, file, mode="r"):
         ReaderInterface.__init__(self)
-        if isinstance(file, h5py.File):
-            self.file = file
-        else:
-            self.file = h5py.File(file, "r")
+        # Files that were passed in already open are left for the caller to close
+        self._owns_file = not isinstance(file, h5py.File)
+        self.file = h5py.File(file, mode) if self._owns_file else file
+
+    def close(self):
+        if self._owns_file:
+            self.file.close()
 
     def get_scan_datetime(self):
         import dateutil.parser

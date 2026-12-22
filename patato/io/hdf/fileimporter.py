@@ -2,6 +2,7 @@
 #  License: MIT
 
 import copy
+import re
 from abc import ABCMeta, abstractmethod
 from collections import defaultdict
 
@@ -31,8 +32,9 @@ def slice_1d(data, test_data, slices, dim=-1):
 
     t = data
     for s in slices:
-        test_data = test_data[s]
+        # Before slicing, because an integer index drops an axis
         wl_axis = test_data.ndim + dim
+        test_data = test_data[s]
         t = slice_wl(t, s, wl_axis)
     return t
 
@@ -42,16 +44,15 @@ class ReaderInterface(metaclass=ABCMeta):
         pass
 
     def is_clinical(self):
-        return np.all(np.isnan(self.get_scanner_z_position()[:])) or np.all(
-            0.0 == self.get_scanner_z_position()[:]
-        )
+        # Use the whole scan, a slice of a stage scan can also be at z = 0
+        z = self._get_scanner_z_position()[:]
+        return np.all(np.isnan(z)) or np.all(0.0 == z)
 
     def save_to_hdf5(self, filename):
         from ..hdf.hdf5_interface import HDF5Writer
 
-        file = h5py.File(filename, "a")
-        writer = HDF5Writer(file)
-        return writer.save_file(self)
+        with h5py.File(filename, "a") as file:
+            HDF5Writer(file).save_file(self)
 
     def __getitem__(self, item):
         s = copy.copy(self)
@@ -96,7 +97,7 @@ class ReaderInterface(metaclass=ABCMeta):
     def get_segmentation(self):
         test_data = self._get_run_numbers()
         t = self._get_segmentation()
-        t = slice_1d(t, test_data, self.slices, 0)
+        t = slice_1d(t, test_data, self.slices, -2)
         return t
 
     @abstractmethod
@@ -319,11 +320,17 @@ class WriterInterface(metaclass=ABCMeta):
         self.set_water_absorption(*reader.get_water_absorption())
         if reader.get_datasets() is not None:
             for _, image_group in reader.get_datasets().items():
-                for key in sorted(image_group, key=lambda x: int(x[1])):
+                # Names can have a suffix after the number
+                for key in sorted(
+                    image_group, key=lambda x: int(re.match(r"\d+", x[1]).group())
+                ):
                     recon = image_group[key]
                     self.add_image(recon)
         self.set_scan_comment(reader.get_scan_comment())
         self.set_sampling_frequency(reader.get_sampling_frequency())
+        speed_of_sound = reader.get_speed_of_sound()
+        if speed_of_sound is not None:
+            self.set_speed_of_sound(speed_of_sound)
 
     @abstractmethod
     def set_segmentation(self, seg):

@@ -129,6 +129,8 @@ class ReconstructionAlgorithm(TimeSeriesProcessingAlgorithm, ABC):
             hdf5_sub_name=self.get_algorithm_name(),
             field_of_view=self.field_of_view,
         )
+        # First, so that the scan's attributes do not replace those of the reconstruction
+        output_data.attributes.update(time_series.attributes)
         output_data.attributes[HDF5Tags.SPEED_OF_SOUND] = speed_of_sound
         output_data.attributes[ReconAttributeTags.RECONSTRUCTION_ALGORITHM] = (
             self.get_algorithm_name()
@@ -149,8 +151,5 @@ class ReconstructionAlgorithm(TimeSeriesProcessingAlgorithm, ABC):
         for a in self.attributes:
             output_data.attributes[a] = self.attributes[a]
         output_data.attributes[HDF5Tags.WAVELENGTH] = wavelengths
-
-        for a in time_series.attributes:
-            output_data.attributes[a] = time_series.attributes[a]
 
         return output_data, {}, None
