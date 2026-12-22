@@ -8,8 +8,8 @@ import numpy as np
 from pylops import MatrixMult
 from tqdm.auto import tqdm
 
-from ... import PAData
 from ...core.image_structures.pa_time_data import PATimeSeries
+from ...io.msot_data import PAData
 from .. import ReconstructionAlgorithm
 from .cuda_implementation import get_model as get_model_gpu_single_c
 from .cuda_implementation_refraction import get_model as get_model_gpu_double_c
@@ -168,6 +168,8 @@ class ModelBasedReconstruction(ReconstructionAlgorithm):
         super().__init__(n_pixels, field_of_view, **kwargs)
         self._model_matrix = None
         self._raw_model = None
+        self._cached_key = None
+        self._cached_model = None
 
         if kwargs_model is None:
             kwargs_model = {}
@@ -266,10 +268,10 @@ class ModelBasedReconstruction(ReconstructionAlgorithm):
             x_0 = self._x_0
             indices = self._indices
         else:
-            detectors = geometry
+            detectors = np.asarray(geometry)
             indices = []
             for i in range(3):
-                if np.all(kwargs["geometry"][:, i] != 0.0):
+                if np.any(detectors[:, i] != 0.0):
                     indices.append(i)
 
             assert len(indices) == 2
@@ -277,25 +279,43 @@ class ModelBasedReconstruction(ReconstructionAlgorithm):
             dety = detectors[:, indices[1]]
 
             do_irf = self.custom_params.get("do_irf", True)
-            irf = kwargs["irf"] if do_irf else None
+            irf = kwargs.get("irf") if do_irf else None
+            if irf is not None:
+                irf = irf[:]
 
             nx = n_pixels[indices[0]]
             dx = field_of_view[indices[0]] / (nx - 1)
             x_0 = -field_of_view[indices[0]] / 2
             nt = signal.shape[-1]
 
-            model = self.generate_model(
-                detx,
-                dety,
-                fs,
-                dx,
-                nx,
-                x_0,
-                nt,
-                irf_model=irf,
-                gpu=gpu,
-                c=speed_of_sound,
+            # Building the model is slow, so cache it for reuse
+            key = (
+                detectors.tobytes(),
+                None if irf is None else irf.tobytes(),
+                (fs, dx, nx, nt, gpu, speed_of_sound),
             )
+            if key != self._cached_key:
+                self._cached_model = self.generate_model(
+                    detx,
+                    dety,
+                    fs,
+                    dx,
+                    nx,
+                    x_0,
+                    nt,
+                    irf_model=irf,
+                    gpu=gpu,
+                    c=speed_of_sound,
+                )
+                self._cached_key = key
+            model = self._cached_model
+
+        if (
+            n_pixels[indices[0]] != n_pixels[indices[1]]
+            or field_of_view[indices[0]] != field_of_view[indices[1]]
+        ):
+            raise ValueError("Model based reconstruction only supports square grids.")
+
         if gpu:
             t = cp.array(signal)
         else:
