@@ -8,6 +8,7 @@ import numpy as np
 import pacfish as pf
 
 from ..hdf.fileimporter import ReaderInterface
+from .ipasc_export import CORRECTION_FACTOR_KEY, IMPULSE_RESPONSE_KEY
 
 
 class IPASCInterface(ReaderInterface):
@@ -23,7 +24,9 @@ class IPASCInterface(ReaderInterface):
         return None
 
     def get_speed_of_sound(self):
-        return None
+        speed = self.pa_data.get_speed_of_sound()
+        # IPASC also allows a map of speeds, which PATATO cannot use
+        return float(speed) if np.size(speed) == 1 and speed is not None else None
 
     def __init__(self, file_path):
         super().__init__()
@@ -66,9 +69,15 @@ class IPASCInterface(ReaderInterface):
         return wavelengths
 
     def _get_correction_factor(self):
-        return self._per_measurement(self.pa_data.get_overall_gain(), 1.0)
+        factor = self.pa_data.get_custom_meta_datum(CORRECTION_FACTOR_KEY)
+        if factor is None:
+            factor = self.pa_data.get_overall_gain()
+        return self._per_measurement(factor, 1.0)
 
     def get_impulse_response(self):
+        irf = self.pa_data.get_custom_meta_datum(IMPULSE_RESPONSE_KEY)
+        if irf is not None:
+            return np.asarray(irf)
         # IPASC only has a frequency response, so use a delta function
         irf = np.zeros((self.pa_data.binary_time_series_data.shape[1],))
         irf[irf.shape[0] // 2] = 1
@@ -88,7 +97,9 @@ class IPASCInterface(ReaderInterface):
         return self._per_measurement(self.pa_data.get_measurement_time_stamps(), np.nan)
 
     def _get_temperature(self):
-        return self._per_measurement(self.pa_data.get_temperature(), np.nan)
+        temperature = self._per_measurement(self.pa_data.get_temperature(), np.nan)
+        # IPASC specifies kelvin, PATATO uses Celsius
+        return np.where(temperature > 150, temperature - 273.15, temperature)
 
     def _get_pa_data(self):
         raw_data = (
@@ -124,9 +135,12 @@ class IPASCInterface(ReaderInterface):
         poses = self.pa_data.get_measurement_spatial_poses()
         if poses is not None:
             poses = np.asarray(poses)
+            # A single pose is read back without its frame axis
+            if self.nframes == 1 and poses.shape in [(5,), (6,)]:
+                poses = poses[None]
             # Poses are [x, y, z, ...], PATATO's scan direction is y
             if poses.ndim > 1 and poses.shape[-1] in (5, 6):
-                poses = poses[..., 1]
+                poses = poses[..., 1] * 1e3  # IPASC uses metres, PATATO mm
         return self._per_measurement(poses, 0.0)
 
     def get_scan_comment(self):
