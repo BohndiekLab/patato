@@ -1,3 +1,5 @@
+# Do not let the whitespace hooks rewrite test fixtures.
+exclude: ^tests/test_data_ithera/
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: "v6.0.0"

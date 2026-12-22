@@ -95,6 +95,8 @@ skip = "pp*"
 target-version = "py311"
 # The notebooks and the code accompanying the paper are not linted or rewritten.
 extend-exclude = ["paper", "*.ipynb"]
+# Also apply the exclusions to files passed explicitly (e.g. by pre-commit).
+force-exclude = true
 
 [tool.ruff.lint]
 select = [
