@@ -121,6 +121,12 @@ select = [
 # interpreter with no _tkinter extension at all, breaking the GUI scripts.
 required-version = ">=0.8.7"
 
+# The patched releases of soupsieve (used to build the documentation) need
+# Python 3.11.5. This applies to these groups only, not to installing PATATO.
+[tool.uv.dependency-groups]
+docs = { requires-python = ">=3.11.5" }
+dev = { requires-python = ">=3.11.5" }
+
 [dependency-groups]
 # Everything needed to build the documentation (also used by Read the Docs).
 docs = [
