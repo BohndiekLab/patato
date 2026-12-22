@@ -16,10 +16,12 @@ build:
       - asdf plugin add uv
       - asdf install uv latest
       - asdf global uv latest
+    # .python-version says 3.12, which uv would otherwise take from the system,
+    # without the headers needed to build the extensions
     create_environment:
-      - uv venv "${READTHEDOCS_VIRTUALENV_PATH}"
+      - uv venv --python 3.13 "${READTHEDOCS_VIRTUALENV_PATH}"
     install:
-      - UV_PROJECT_ENVIRONMENT="${READTHEDOCS_VIRTUALENV_PATH}" uv sync --frozen --no-default-groups --group docs
+      - UV_PROJECT_ENVIRONMENT="${READTHEDOCS_VIRTUALENV_PATH}" uv sync --frozen --no-default-groups --group docs --python 3.13
 
 # Build documentation in the docs/ directory with Sphinx
 sphinx:
