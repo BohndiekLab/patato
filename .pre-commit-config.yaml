@@ -23,3 +23,5 @@ repos:
       - id: ruff-check
         args: ["--fix", "--show-fixes"]
       - id: ruff-format
+        # Not Python, but the hook would otherwise try to format it.
+        exclude: ^LICENSE\.MD$
