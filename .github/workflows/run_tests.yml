@@ -25,6 +25,8 @@ jobs:
   test:
     name: Tests (${{ matrix.os }}, Python ${{ join(matrix.pythons, ' + ') }})
     runs-on: ${{ matrix.os }}
+    # A job marked experimental may fail without failing the workflow run.
+    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
@@ -32,19 +34,29 @@ jobs:
         # as separate parallel jobs. macOS (and, to a lesser extent, Windows) runners are
         # scarce, so use a single job per OS that tests the two ends of the supported range
         # one after the other, with uv managing the Python versions.
+        #
+        # macOS arm64 runners are frequently unavailable ("job was not acquired by Runner
+        # ... due to capacity constraints"), so a macOS failure must not block a PR. The
+        # tests still run and report on every PR and on main.
         include:
           - os: ubuntu-latest
             pythons: ["3.11"]
+            experimental: false
           - os: ubuntu-latest
             pythons: ["3.12"]
+            experimental: false
           - os: ubuntu-latest
             pythons: ["3.13"]
+            experimental: false
           - os: ubuntu-latest
             pythons: ["3.14"]
+            experimental: false
           - os: windows-latest
             pythons: ["3.11", "3.14"]
+            experimental: false
           - os: macos-15
             pythons: ["3.11", "3.14"]
+            experimental: true
 
     env:
       PYTHONS: ${{ join(matrix.pythons, ' ') }}
