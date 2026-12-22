@@ -107,7 +107,10 @@ def run_pipeline(
                 additional_results = batch_additional_results
             else:
                 additional_results = [
-                    r + b for r, b in zip(additional_results, batch_additional_results, strict=False)
+                    r + b
+                    for r, b in zip(
+                        additional_results, batch_additional_results, strict=False
+                    )
                 ]
 
     # Get the output data writer

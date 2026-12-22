@@ -76,6 +76,7 @@ jobs:
           # Only the test group: the default `dev` group (jupyterlab, sphinx, ...) is not needed to run tests.
           if uv sync --locked --no-default-groups --group test --python "$v" \
             && uv run --no-sync ruff check --output-format=github . \
+            && uv run --no-sync ruff format --check . \
             && (cd tests && uv run --no-sync python -m unittest); then
             echo "Python $v: passed"
           else

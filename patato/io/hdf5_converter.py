@@ -28,8 +28,8 @@ def convert_ithera_msot_binary_to_hdf5(
                    output name already exists at the output_path location.
     """
     scan_paths = sorted(
-            glob.glob(join(input_path, "**", "Scan_*/"), recursive=True), key=sort_key
-        )
+        glob.glob(join(input_path, "**", "Scan_*/"), recursive=True), key=sort_key
+    )
     if len(scan_paths) < 1:
         print("Found no scans in the input path.")
     errors = []
@@ -82,8 +82,8 @@ def convert_simpa(
     slice_n
     """
     scan_paths = sorted(
-            glob.glob(join(input_path, "**", "*.hdf5"), recursive=True), key=sort_key
-        )
+        glob.glob(join(input_path, "**", "*.hdf5"), recursive=True), key=sort_key
+    )
     if len(scan_paths) < 1:
         print("Found no scans in the input path.")
 

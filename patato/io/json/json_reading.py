@@ -109,9 +109,7 @@ def read_reconstruction_preset(json_path: str | dict):
     return step_1
 
 
-def read_unmixing_preset(
-    json_path: str | dict, example_data: PAData | None, **kwargs
-):
+def read_unmixing_preset(json_path: str | dict, example_data: PAData | None, **kwargs):
     """
     Load and parse the unmixing preset from the specified JSON file or dictionary.
 

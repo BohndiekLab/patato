@@ -36,7 +36,9 @@ def xml_to_dict(x):
                     else (
                         float(y)
                         if y.replace(".", "").isnumeric()
-                        else y == "true" if y in ["true", "false"] else y
+                        else y == "true"
+                        if y in ["true", "false"]
+                        else y
                     )
                 )
             )
@@ -70,9 +72,7 @@ class iTheraMSOT(ReaderInterface):
         iannotation = IAnnotation(iannotation_file)
 
         for i, annotation in enumerate(iannotation):
-
             for roi_number, roi in enumerate(annotation["ROIs"]):
-
                 roi_class = annotation["Classname"]
                 position = str(i)
 
@@ -144,16 +144,13 @@ class iTheraMSOT(ReaderInterface):
             try:
                 recon = np.memmap(file, dtype=dtype)[
                     : self.nframes * self.nwavelengths * ns[0] * ns[1] * ns[2]
-                ].reshape(
-                    (self.nframes, self.nwavelengths, *tuple(ns))
-                )[
-                    slicer
-                ]
+                ].reshape((self.nframes, self.nwavelengths, *tuple(ns)))[slicer]
                 if transpose:
                     recon = np.swapaxes(recon, -1, -2)
             except ValueError:
                 warnings.warn(
-                    "Warning: unable to import iThera reconstruction. Skipping.", stacklevel=2
+                    "Warning: unable to import iThera reconstruction. Skipping.",
+                    stacklevel=2,
                 )
                 continue
             if "FIELD-OF-VIEW" in r:

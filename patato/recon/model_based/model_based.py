@@ -215,11 +215,13 @@ class ModelBasedReconstruction(ReconstructionAlgorithm):
             self._model = None
             self._indices = None
             warnings.warn(
-                "Model matrix has not been precomputed, as insufficient information was supplied.", stacklevel=2
+                "Model matrix has not been precomputed, as insufficient information was supplied.",
+                stacklevel=2,
             )
         warnings.warn(
             "This class is experimental. If you would like to contribute to further development of this "
-            "approach, please get in touch.", stacklevel=2
+            "approach, please get in touch.",
+            stacklevel=2,
         )
 
     def pre_prepare_data(self, x: PATimeSeries):
