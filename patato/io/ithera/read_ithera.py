@@ -80,7 +80,7 @@ class iTheraMSOT(ReaderInterface):
                 roi_name = roi_class + "_" + position
 
                 # load additional information for patato ROI that is not stored in the iannotation file
-                frame = annotation["Sweeps"][0] - 1  # ilabs indices start at 1
+                frame = annotation["Sweeps"][0]
                 wav = 0
                 z = self._get_scanner_z_position()[frame, wav]
                 run = self._get_run_numbers()[frame, wav]
@@ -173,11 +173,8 @@ class iTheraMSOT(ReaderInterface):
             pat_attributes["PREPROCESSING_ALGORITHM"] = (
                 "iThera " + attributes["SingalFilterType"]
             )
-            pat_attributes["speedofsound"] = attributes["TrimSpeedOfSound"]
-            pat_attributes["Notes"] = (
-                "iThera Reconstruction, imported by PATATO. Speed of sound is offset from water "
-                "sos at the given temperature. "
-            )
+            pat_attributes["speedofsound"] = self.get_speed_of_sound()
+            pat_attributes["Notes"] = "iThera Reconstruction, imported by PATATO."
 
             rec = Reconstruction(
                 recon,
@@ -207,15 +204,14 @@ class iTheraMSOT(ReaderInterface):
         if im is not None:
             offset = self.scan_attrs["ultraSound-frame-offset"][:]
             offset[offset < 0] = 0
-            image = np.swapaxes(im, 1, 2)[offset, :, None, ::-1]
+            image = im[offset]
             attributes = {}
-            field_of_view = [(-fov / 2, fov / 2), (0, 0), (-fov / 2, fov / 2)]
             attributes[ReconAttributeTags.X_NUMBER_OF_PIXELS] = image.shape[-1]
             attributes[ReconAttributeTags.Y_NUMBER_OF_PIXELS] = image.shape[-2]
             attributes[ReconAttributeTags.Z_NUMBER_OF_PIXELS] = image.shape[-3]
-            attributes[ReconAttributeTags.X_FIELD_OF_VIEW] = field_of_view[0]
-            attributes[ReconAttributeTags.Y_FIELD_OF_VIEW] = field_of_view[1]
-            attributes[ReconAttributeTags.Z_FIELD_OF_VIEW] = field_of_view[2]
+            attributes[ReconAttributeTags.X_FIELD_OF_VIEW] = fov[0]
+            attributes[ReconAttributeTags.Y_FIELD_OF_VIEW] = fov[1]
+            attributes[ReconAttributeTags.Z_FIELD_OF_VIEW] = fov[2]
             attributes[ReconAttributeTags.RECONSTRUCTION_ALGORITHM] = (
                 "iThera Ultrasound"
             )
@@ -226,7 +222,7 @@ class iTheraMSOT(ReaderInterface):
                     self._get_wavelengths(),
                     attributes=attributes,
                     hdf5_sub_name="ultrasound",
-                    field_of_view=field_of_view,
+                    field_of_view=fov,
                 )
             )
             us_dict = {}
@@ -242,7 +238,31 @@ class iTheraMSOT(ReaderInterface):
         return output
 
     def get_speed_of_sound(self):
-        return None
+        """
+        The speed of sound that the scanner used for its own images.
+        """
+
+        def value(node, tag):
+            return node.getElementsByTagName(tag)[0].firstChild.nodeValue
+
+        if not self.xml_tree.getElementsByTagName("SPEED-OF-SOUND-BASE"):
+            return None
+        scan_node = self.xml_tree.getElementsByTagName("ScanNode")[0]
+
+        version = tuple(int(x) for x in value(scan_node, "SW_Version").split("."))
+        if version <= (1, 1, 0, 24) or (1, 2) <= version <= (1, 2, 0, 2):
+            # Older software used a fixed speed of sound
+            preset = self.xml_tree.getElementsByTagName("OAMPreset")[-1]
+            return float(value(preset, "ProdigySV"))
+
+        # Speed of sound in water (Marczak 1997) at the temperature of the first frame
+        water = np.polynomial.polynomial.polyval(
+            self._get_temperature().flat[0],
+            [1402.385, 5.038813, -5.799136e-2, 3.287156e-4, -1.398845e-6, 2.787860e-9],
+        )
+        base = float(value(self.xml_tree, "SPEED-OF-SOUND-BASE"))
+        trim = float(value(scan_node, "TrimSpeedOfSound"))
+        return float(round(water + base + trim))
 
     def __init__(self, folder, scan_name=None):
         super().__init__()
@@ -446,22 +466,19 @@ class iTheraMSOT(ReaderInterface):
         return np.array(coeffs), pathlength
 
     def _get_us_data(self):
-        # self.scan_attrs["ultraSound-frame-offset"]
         us_files = glob.glob(join(self.scan_folder, "*.us"))
         if len(us_files) > 0:
             us_nodes = self.xml_tree.getElementsByTagName("ULTRA-SOUND-FIELD-OF-VIEW")
             if len(us_nodes) > 0:
-                us_node = us_nodes[0]
-                N = (
-                    us_node.getElementsByTagName("PixelCount")[0]
-                    .getElementsByTagName("X")[0]
-                    .firstChild.nodeValue
-                )
-                us_pixels = int(N)
-                us_extents = us_node.getElementsByTagName("Extents")
-                fov = float(
-                    us_extents[0].getElementsByTagName("X")[0].firstChild.nodeValue
-                )
+                pixel_count = us_nodes[0].getElementsByTagName("PixelCount")[0]
+                extents = us_nodes[0].getElementsByTagName("Extents")[0]
+                n_pixels, fov = [
+                    [
+                        float(node.getElementsByTagName(axis)[0].firstChild.nodeValue)
+                        for axis in "XYZ"
+                    ]
+                    for node in (pixel_count, extents)
+                ]
             else:
                 N = self.xml_tree.getElementsByTagName("ULTRA-SOUND-RESOLUTION")[
                     0
@@ -475,11 +492,12 @@ class iTheraMSOT(ReaderInterface):
                     )
                     * us_pixels
                 )
+                n_pixels, fov = [us_pixels, 1, us_pixels], [fov, 0.0, fov]
             try:
+                # Stored as (frame, z, y, x)
                 us_data = np.memmap(us_files[0], mode="r", dtype=np.float32).reshape(
-                    (-1, us_pixels, us_pixels)
+                    [-1] + [int(n) for n in n_pixels[::-1]]
                 )
-                us_data = np.swapaxes(us_data, -1, -2)[:, ::-1, :]
                 return us_data, fov
             except ValueError:
                 print(
