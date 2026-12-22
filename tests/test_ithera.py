@@ -43,10 +43,10 @@ class TestITheraImport(unittest.TestCase):
         )
 
         new_t1, d1, _ = preproc.run(pa_1.get_time_series()[0:1, 0:1], pa_1[0:1, 0:1])
-        rec1, _, _ = recon.run(new_t1, pa_1[0:1, 0:1], 1500, **d1)
+        _rec1, _, _ = recon.run(new_t1, pa_1[0:1, 0:1], 1500, **d1)
 
         new_t2, d2, _ = preproc.run(pa_2.get_time_series()[0:1, 0:1], pa_2[0:1, 0:1])
-        rec2, _, _ = recon.run(new_t2, pa_2[0:1, 0:1], 1500, **d2)
+        _rec2, _, _ = recon.run(new_t2, pa_2[0:1, 0:1], 1500, **d2)
 
         self.assertTrue(
             np.all(
@@ -64,5 +64,5 @@ class TestITheraImport(unittest.TestCase):
         rois_1 = [roi.points for roi in pa_1.get_rois().values()]
         rois_2 = [roi.points for roi in pa_2.get_rois().values()]
         self.assertTrue(
-            all(np.allclose(roi1, roi2) for roi1, roi2 in zip(rois_1, rois_2))
+            all(np.allclose(roi1, roi2) for roi1, roi2 in zip(rois_1, rois_2, strict=False))
         )

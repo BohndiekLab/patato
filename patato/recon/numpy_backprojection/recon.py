@@ -55,7 +55,7 @@ class SlowBackprojection(ReconstructionAlgorithm):
         # Reshape frames so that we can loop through to reconstruct
         original_shape = time_series.shape[:-2]
         frames = int(np.prod(original_shape))
-        signal = time_series.reshape((frames,) + time_series.shape[-2:])
+        signal = time_series.reshape((frames, *time_series.shape[-2:]))
 
         xs, ys, zs = [
             np.linspace(-field_of_view[i] / 2, field_of_view[i] / 2, n_pixels[i])
@@ -67,7 +67,7 @@ class SlowBackprojection(ReconstructionAlgorithm):
 
         # Note that the reconstructions are stored in memory in the order z, y, x (i.e. the x axis is the fastest
         # changing in memory)
-        output = np.zeros((frames,) + tuple(n_pixels)[::-1])
+        output = np.zeros((frames, *tuple(n_pixels)[::-1]))
 
         for n_frame in tqdm(range(frames), desc="Looping through frames", position=0):
             for n_detector in tqdm(

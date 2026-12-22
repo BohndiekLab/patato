@@ -13,7 +13,7 @@ from .generate_model import calculate_element
 def get_hash(*x):
     to_hash = []
     for y in x:
-        if type(y) == np.ndarray:
+        if isinstance(y, np.ndarray):
             y = tuple(y.flatten())
         to_hash.append(y)
     h = hash(tuple(to_hash))
@@ -55,7 +55,7 @@ def generate_model(det_x, det_y, dl_0, dx, nx, x_0, nt):
 
     positions = np.repeat(np.arange(nx * nx)[:, None], ntpixel, axis=-1).flatten()
 
-    for detx, dety in tqdm(list(zip(det_x, det_y))):
+    for detx, dety in tqdm(list(zip(det_x, det_y, strict=False))):
         i += 1
 
         calculate_element(output, indices, nx, ntpixel, detx, dety, dl_0, x_0, dx)

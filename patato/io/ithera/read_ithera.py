@@ -42,11 +42,11 @@ def xml_to_dict(x):
             )
             for y in v
         ]
-        if type(v[0]) == tuple and all([y == v[0][0] for y, _ in v]):
+        if isinstance(v[0], tuple) and all(y == v[0][0] for y, _ in v):
             v = [y for _, y in v]
-        elif type(v[0]) == tuple:
+        elif isinstance(v[0], tuple):
             v = dict(v)
-        if type(v) == list and len(v) == 1:
+        if isinstance(v, list) and len(v) == 1:
             v = v[0]
         return x.nodeName, v
 
@@ -114,7 +114,7 @@ class iTheraMSOT(ReaderInterface):
         except IndexError:
             return {}
         reconstructions = []
-        rec_list = f[1] if type(f[1]) == list else [f[1]]
+        rec_list = f[1] if isinstance(f[1], list) else [f[1]]
 
         for r in rec_list:
             if r is None:
@@ -145,11 +145,7 @@ class iTheraMSOT(ReaderInterface):
                 recon = np.memmap(file, dtype=dtype)[
                     : self.nframes * self.nwavelengths * ns[0] * ns[1] * ns[2]
                 ].reshape(
-                    (
-                        self.nframes,
-                        self.nwavelengths,
-                    )
-                    + tuple(ns)
+                    (self.nframes, self.nwavelengths, *tuple(ns))
                 )[
                     slicer
                 ]
@@ -157,7 +153,7 @@ class iTheraMSOT(ReaderInterface):
                     recon = np.swapaxes(recon, -1, -2)
             except ValueError:
                 warnings.warn(
-                    "Warning: unable to import iThera reconstruction. Skipping."
+                    "Warning: unable to import iThera reconstruction. Skipping.", stacklevel=2
                 )
                 continue
             if "FIELD-OF-VIEW" in r:
@@ -352,7 +348,7 @@ class iTheraMSOT(ReaderInterface):
                     value = element_type(value)
                     output[element_tag][frame_idx] = value
                 else:
-                    if element_type == int:
+                    if element_type is int:
                         output[element_tag][frame_idx] = -1
                     else:
                         output[element_tag][frame_idx] = np.nan
@@ -428,9 +424,9 @@ class iTheraMSOT(ReaderInterface):
         geometry = []
         frame_desc = self.xml_tree.getElementsByTagName("FRAME-DESC")[0]
         projection_xml = frame_desc.getElementsByTagName("PROJECTION")
-        for n, f in enumerate(projection_xml):
+        for _n, f in enumerate(projection_xml):
             geometry.append([])
-            for i, v in enumerate(f.getElementsByTagName("VALUE")):
+            for _i, v in enumerate(f.getElementsByTagName("VALUE")):
                 geometry[-1].append(float(v.firstChild.nodeValue))
         self.nprojections = len(geometry)
         geometry = np.array(geometry)

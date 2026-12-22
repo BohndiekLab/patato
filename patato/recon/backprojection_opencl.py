@@ -141,7 +141,7 @@ class OpenCLBackprojection(ReconstructionAlgorithm):
 
         original_shape = signal.shape[:-2]
         frames = int(np.prod(original_shape))
-        signal = signal.reshape((frames,) + signal.shape[-2:])
+        signal = signal.reshape((frames, *signal.shape[-2:]))
         dl = speed_of_sound / fs
 
         logging.info(f"{fs}, {speed_of_sound}.")
@@ -180,7 +180,7 @@ class OpenCLBackprojection(ReconstructionAlgorithm):
         frame_offset = int(signal.offset // (n_detectors * n_samples * 4))
         output = pyopencl.array.zeros(
             queue,
-            (frames, n_detectors // max_size) + tuple(n_pixels),
+            (frames, n_detectors // max_size, *tuple(n_pixels)),
             dtype=signal.dtype,
         )
 
@@ -221,7 +221,7 @@ class OpenCLBackprojection(ReconstructionAlgorithm):
                 local_memory = cl.LocalMemory(max_size * 4)
                 output = pyopencl.array.zeros(
                     queue,
-                    (frames, n_detectors // max_size) + tuple(n_pixels),
+                    (frames, n_detectors // max_size, *tuple(n_pixels)),
                     dtype=signal.dtype,
                 )
                 cldas(

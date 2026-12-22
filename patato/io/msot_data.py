@@ -26,7 +26,6 @@ if TYPE_CHECKING:
         Array = np.ndarray
     from ..core.image_structures.image_sequence import ImageSequence
 
-from functools import lru_cache
 
 from ..io.attribute_tags import HDF5Tags
 
@@ -96,7 +95,7 @@ class PAData:
         rec_name : tuple of str, optional
         """
         if rec_name is None and self.default_recon is None:
-            rec_name = list(self.get_scan_reconstructions().keys())[0]
+            rec_name = next(iter(self.get_scan_reconstructions().keys()))
         if not (self.default_recon is not None and rec_name is None):
             self.default_recon = rec_name
 
@@ -254,7 +253,7 @@ class PAData:
         elif len(us_images) > 1:
             return us_images
         else:
-            return list(us_images.values())[0]
+            return next(iter(us_images.values()))
 
     def get_scan_unmixed(self):
         return self.get_scan_images(HDF5Tags.UNMIXED, suffix=self.default_unmixing_type)
@@ -277,7 +276,7 @@ class PAData:
         Returns
         -------
         """
-        if type(dataset) == dict:
+        if isinstance(dataset, dict):
             raise NotImplementedError
         new_dataset = SingleImage(
             operation(dataset.raw_data, axis=0)[0],
@@ -388,11 +387,13 @@ class PAData:
         return self.get_scan_images(HDF5Tags.BASELINE_SO2_STANDARD_DEVIATION)
 
     # Some cycling hypoxia analysis here.
-    @lru_cache
     def get_scan_so2_frequency_components(
         self, do_detrend=True, fmin=1e-5, fmax=1000, fnum=1000
     ):
         """
+        Results are cached on the instance (rather than with ``functools.lru_cache``,
+        which would keep every PAData object alive for the life of the process).
+
         Parameters
         ----------
         do_detrend
@@ -403,12 +404,19 @@ class PAData:
         Returns
         -------
         """
+        cache = self.__dict__.setdefault("_so2_frequency_components_cache", {})
+        key = (do_detrend, fmin, fmax, fnum)
+        if key not in cache:
+            cache[key] = self._compute_so2_frequency_components(*key)
+        return cache[key]
+
+    def _compute_so2_frequency_components(self, do_detrend, fmin, fmax, fnum):
         from scipy.signal import detrend, lombscargle
 
         so2 = self.get_scan_images(HDF5Tags.SO2)
-        if type(so2) == dict:
+        if isinstance(so2, dict):
             if len(so2) == 1:
-                so2 = so2[list(so2.keys())[0]]
+                so2 = so2[next(iter(so2.keys()))]
             else:
                 raise NotImplementedError(
                     """Frequency components are only enabled when there is one
@@ -743,7 +751,11 @@ class PAData:
                 measurements.append(self.get_scan_so2())
             elif m == "icg":
                 unmixed = self.get_scan_unmixed()
-                n = [i for i, l in enumerate(unmixed.ax_1_labels) if l.lower() == "icg"]
+                n = [
+                    i
+                    for i, label in enumerate(unmixed.ax_1_labels)
+                    if label.lower() == "icg"
+                ]
                 if len(n) == 0:
                     print("No icg channel found")
                     continue
@@ -798,7 +810,7 @@ class PAData:
             for metric in metrics:
                 if metric in output_table.columns:
                     output_table[metric + "_" + name] = output_table[metric].apply(
-                        lambda t: np.squeeze(method(t, axis=-1))[()]
+                        lambda t, method=method: np.squeeze(method(t, axis=-1))[()]
                     )
 
         if just_summary:

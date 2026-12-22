@@ -76,6 +76,6 @@ class PATimeSeries(PARawData):
             np.arange(dataset.shape[2]),
             np.arange(dataset.shape[3]),
         ]
-        coordinates = {a: b for a, b in zip(dims, dim_coords)}
+        coordinates = dict(zip(dims, dim_coords, strict=False))
         attributes = {"fs": fs, "speedofsound": speed_of_sound}
         return cls(dataset, dims, coordinates, attributes)

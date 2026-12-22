@@ -130,9 +130,9 @@ def main():
                         roi_numbers.append(b)
                         roi_scan_origin.append(data["raw_data"].attrs["name"])
                     if deletion:
-                        original = sorted(list(data["rois"][a].keys()), key=int)
+                        original = sorted(data["rois"][a].keys(), key=int)
                         change = [str(x) for x in range(len(original))]
-                        for old, new in zip(original, change):
+                        for old, new in zip(original, change, strict=False):
                             data["rois"][a].move(old, new)
             data.close()
         for file in scan_groups[group]:
@@ -140,8 +140,8 @@ def main():
             if args.copyto is not None:
                 if args.copyto not in data["raw_data"].attrs["name"]:
                     continue
-            for roi, att, nam, num, ori in zip(
-                rois, roi_attrs, roi_names, roi_numbers, roi_scan_origin
+            for roi, att, nam, _num, ori in zip(
+                rois, roi_attrs, roi_names, roi_numbers, roi_scan_origin, strict=False
             ):
                 if ori != data["raw_data"].attrs["name"]:
                     zs = np.unique(data["Z-POS"][:])

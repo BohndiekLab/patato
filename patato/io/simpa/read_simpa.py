@@ -59,11 +59,7 @@ class SimpaImporter(ReaderInterface):
         recon_size = self._simpa_get_initial_pressure(wavelengths[0]).shape
 
         recon_data = np.zeros(
-            (
-                1,
-                len(self.wavelengths),
-            )
-            + recon_size
+            (1, len(self.wavelengths), *recon_size)
         )
 
         for i, w in enumerate(wavelengths):

@@ -108,7 +108,7 @@ class FFTReconstruction(ReconstructionAlgorithm):
         """
         shape = time_series.shape[:-2]
         time_series = time_series.reshape(
-            (int(np.prod(shape)),) + time_series.shape[-2:]
+            (int(np.prod(shape)), *time_series.shape[-2:])
         )
         output = []
         self.hankels = None

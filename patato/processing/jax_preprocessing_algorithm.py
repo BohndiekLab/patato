@@ -29,7 +29,7 @@ Array = np.typing.NDArray
 def subtract_mean(time_series):
     # A function to subtract the mean from a time series
     return time_series - jnp.mean(time_series, axis=-1).reshape(
-        time_series.shape[:-1] + (1,)
+        (*time_series.shape[:-1], 1)
     )
 
 
@@ -240,7 +240,7 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
         tuple of Array, Array
         """
         shape = time_series.shape
-        time_series = jnp.array(time_series.reshape((-1,) + shape[-2:]))
+        time_series = jnp.array(time_series.reshape((-1, *shape[-2:])))
         detectors = jnp.array(detectors)
 
         # Subtract mean
@@ -283,7 +283,7 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
             )
             time_series /= overall_correction_factor[extend]
         else:
-            warnings.warn("No energy correction factor applied.")
+            warnings.warn("No energy correction factor applied.", stacklevel=2)
 
         return time_series, detectors
 
@@ -332,7 +332,7 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
             new_timeseries = []
             ts_raw = time_series.raw_data
             shape = ts_raw.shape
-            ts_raw = ts_raw.reshape((-1,) + shape[-2:])
+            ts_raw = ts_raw.reshape((-1, *shape[-2:]))
             for i in range(0, ts_raw.shape[0], PAT_MAXIMUM_BATCH_SIZE):
                 if overall_correction_factor is not None:
                     overall_correction_factor_sliced = (

@@ -35,9 +35,9 @@ def renumber_group(dataset: h5py.Group) -> None:
     dataset : h5py.Group
     """
     # Clean up old group:
-    original_names = sorted(list(dataset.keys()), key=int)
+    original_names = sorted(dataset.keys(), key=int)
     new_names = [str(x) for x in range(len(original_names))]
-    for old, new in zip(original_names, new_names):
+    for old, new in zip(original_names, new_names, strict=False):
         dataset.move(old, new)
 
 
@@ -54,7 +54,7 @@ def load_image_from_hdf5(cls, dataset, file):
     -------
     """
     ax_1_meaning = cls.get_ax1_label_meaning()
-    dataset_da = da.from_array(dataset, chunks=(1,) + dataset.shape[1:])
+    dataset_da = da.from_array(dataset, chunks=(1, *dataset.shape[1:]))
 
     # This is very hacky, could do with improving this.
     if ax_1_meaning == HDF5Tags.WAVELENGTH:
@@ -81,7 +81,7 @@ def load_image_from_hdf5(cls, dataset, file):
         ]
     ]
 
-    if all([x is None for x in fov]):
+    if all(x is None for x in fov):
         fov_x = dataset.attrs.get(ReconAttributeTags.OLD_FIELD_OF_VIEW, 1.0)
         fov = [fov_x, fov_x, fov_x]
 
@@ -103,7 +103,7 @@ class HDF5Writer(WriterInterface):
 
     def __init__(self, file):
         WriterInterface.__init__(self)
-        if type(file) == h5py.File:
+        if isinstance(file, h5py.File):
             self.file = file
         else:
             self.file = h5py.File(file, "a")
@@ -113,7 +113,7 @@ class HDF5Writer(WriterInterface):
         self.file.attrs[HDF5Tags.DATE] = str(datetime)
 
     def set_pa_data(self, raw_data):
-        if type(raw_data) == PATimeSeries:
+        if isinstance(raw_data, PATimeSeries):
             raw_data = raw_data.raw_data
         if raw_data is None:
             return
@@ -184,10 +184,10 @@ class HDF5Writer(WriterInterface):
 
         # Copy attributes
         for a in image_data.attributes:
-            if type(image_data.attributes[a]) == dict:
+            if isinstance(image_data.attributes[a], dict):
                 for b in image_data.attributes[a]:
                     attr = image_data.attributes[a][b]
-                    if type(attr) == str:
+                    if isinstance(attr, str):
                         attr = bytes(attr, "utf-8")
                     try:
                         dataset.attrs[b] = attr
@@ -195,7 +195,7 @@ class HDF5Writer(WriterInterface):
                         dataset.attrs[b] = json.dumps(attr)
             else:
                 attr = image_data.attributes[a]
-                if type(attr) == str:
+                if isinstance(attr, str):
                     attr = bytes(attr, "utf-8")
                 from numpy import nan, ndarray
 
@@ -246,7 +246,7 @@ class HDF5Writer(WriterInterface):
         dataset.attrs[ROITags.GENERATED_ROI] = generated
 
     def rename_roi(self, old_name, new_name, new_position):
-        if type(old_name) == str:
+        if isinstance(old_name, str):
             old_name = tuple(old_name.split("/"))
         roi_dataset = self.file[HDF5Tags.REGIONS_OF_INTEREST]
         roi_dataset["/".join(old_name)].attrs[ROITags.ROI_NAME] = new_name
@@ -368,7 +368,7 @@ class HDF5Reader(ReaderInterface):
 
     def __init__(self, file):
         ReaderInterface.__init__(self)
-        if type(file) == h5py.File:
+        if isinstance(file, h5py.File):
             self.file = file
         else:
             self.file = h5py.File(file, "r")
@@ -377,7 +377,7 @@ class HDF5Reader(ReaderInterface):
         import dateutil.parser
 
         try:
-            if type(self.file.attrs[HDF5Tags.DATE]) == str:
+            if isinstance(self.file.attrs[HDF5Tags.DATE], str):
                 return dateutil.parser.isoparse(self.file.attrs[HDF5Tags.DATE]).replace(
                     tzinfo=None
                 )

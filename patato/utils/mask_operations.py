@@ -87,7 +87,7 @@ def generate_mask(vertices, fov_x, nx, fov_y=None, ny=None):
 
 
 def interpolate_rois(rois: list[ROI], z_positions):
-    if len(rois) <= 1 or all([rois[0].z == r.z for r in rois]):
+    if len(rois) <= 1 or all(rois[0].z == r.z for r in rois):
         return []
     from itk import (
         MorphologicalContourInterpolator,
@@ -117,7 +117,7 @@ def interpolate_rois(rois: list[ROI], z_positions):
 
     mask = np.zeros((zs.shape[0], nx[1], nx[0]), np.uint16)
 
-    for r, p in zip(rois, points):
+    for r, p in zip(rois, points, strict=False):
         mask[r.ax0_index - min_index] = to_binary_mask(
             p, minx[0], maxx[0], nx[0], minx[1], maxx[1], nx[1]
         )

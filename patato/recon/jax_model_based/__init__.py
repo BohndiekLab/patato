@@ -169,7 +169,7 @@ class JAXModelBasedReconstruction(ReconstructionAlgorithm):
     def reconstruct(
         self,
         raw_data: np.ndarray,
-        fs: float = None,
+        fs: float | None = None,
         geometry: np.ndarray = None,
         n_pixels=None,
         field_of_view=None,
@@ -194,7 +194,7 @@ class JAXModelBasedReconstruction(ReconstructionAlgorithm):
 
         M = self._model_matrix
         if self._model_regulariser is not None or all(
-            [x is None for x in self._model_regulariser]
+            x is None for x in self._model_regulariser
         ):
             method, lambda_reg = self._model_regulariser
         else:
@@ -243,7 +243,7 @@ class JAXModelBasedReconstruction(ReconstructionAlgorithm):
             return result.params, result.state
 
         output_shape = raw_data.shape[:-2]
-        raw_data = raw_data.reshape((-1,) + raw_data.shape[-2:])
+        raw_data = raw_data.reshape((-1, *raw_data.shape[-2:]))
         output = np.zeros((raw_data.shape[0], M.shape[1]))
         for i in tqdm(range(raw_data.shape[0]), leave=False):
             ts = jnp.array(raw_data[i] - np.mean(raw_data[i], axis=-1)[:, None])
