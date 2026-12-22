@@ -212,7 +212,7 @@ class HDF5Writer(WriterInterface):
                 if attr is None:
                     attr = nan
                 if type(attr) is ndarray:
-                    if attr.dtype == "<U4":
+                    if attr.dtype.kind == "U":
                         attr = [bytes(a, "utf-8") for a in attr]
                 dataset.attrs[a] = attr
 
