@@ -59,8 +59,8 @@ class ReaderInterface(metaclass=ABCMeta):
         # check valid
         try:
             s._get_run_numbers()[item]
-        except KeyError:
-            raise KeyError("Invalid slice")
+        except KeyError as e:
+            raise KeyError("Invalid slice") from e
         s.slices.append(item)
         return s
 

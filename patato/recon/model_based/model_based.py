@@ -18,7 +18,7 @@ from .numpy_implementation import get_model as get_model_cpu_single_c
 try:
     cuda_enabled = True
     import cupy as cp
-except:
+except Exception:
     cuda_enabled = False
 
 
