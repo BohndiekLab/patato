@@ -2,7 +2,13 @@ name: Build and upload to PyPi
 
 on:
   workflow_dispatch:
+  # On PRs, only build wheels when something that affects packaging changes.
   pull_request:
+    paths:
+      - "pyproject.toml"
+      - "setup.py"
+      - "patato/**/*.cpp"
+      - ".github/workflows/build_wheels.yml"
   push:
     branches:
       - main
@@ -10,13 +16,18 @@ on:
     types:
       - published
 
+# Cancel superseded runs on the same PR; never cancel runs on main/releases.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build_wheels:
     name: Build wheels on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-14]
+        os: [ubuntu-latest, windows-latest, macos-15]
 
     steps:
       - uses: actions/checkout@v7
