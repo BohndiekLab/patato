@@ -112,15 +112,12 @@ select = [
 ignore = [
     "E402",    # module-level import not at top of file
     "E721",    # compare types with isinstance() rather than ==
-    "E722",    # bare except
     "E741",    # ambiguous variable name
-    "F841",    # unused local variable
     "B007",    # unused loop control variable
     "B019",    # lru_cache on a method
     "B023",    # closure over a loop variable
     "B027",    # empty method in an abstract base class
     "B028",    # warnings.warn without stacklevel
-    "B904",    # raise ... from err
     "B905",    # zip() without strict=
     "C408",    # dict()/list() calls instead of literals
     "C414",

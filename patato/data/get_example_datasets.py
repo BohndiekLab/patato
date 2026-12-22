@@ -64,16 +64,8 @@ def get_ithera_msot_time_series_example(image_type="so2"):
         The MSOT dataset.
     """
 
-    try:
-        import zipfile
-    except ImportError:
-        print(
-            "Please install zipfile package (e.g. pip install zipfile) to run this function."
-        )
-        raise
-    import glob
+    import zipfile
 
-    print(glob.glob(get_patato_data_folder() + "/*"))
     data_sources = {
         "so2": "https://www.repository.cam.ac.uk/bitstream/handle/1810/345836/ithera_invivo_oe.zip",
         "icg": "https://www.repository.cam.ac.uk/bitstream/handle/1810/345836/ithera_invivo_dce.zip",

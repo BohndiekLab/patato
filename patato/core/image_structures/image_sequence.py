@@ -183,8 +183,8 @@ class DataSequence(ProcessingResult, ABC):
                             overall_mask[np.squeeze(mask)] = True
                     if mask_roi:
                         display_image[~overall_mask] = np.nan
-                except TypeError:
-                    raise ValueError("roi_mask must be a ROI or a tuple of ROIs")
+                except TypeError as e:
+                    raise ValueError("roi_mask must be a ROI or a tuple of ROIs") from e
             else:
                 mask, image_slice = roi_mask.to_mask_slice(self)
                 image_slice = image_slice.to_2d()
