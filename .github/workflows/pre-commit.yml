@@ -1,0 +1,30 @@
+name: pre-commit
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+  workflow_dispatch:
+
+# The job only needs to read the repository.
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same PR; never cancel runs on main.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pre-commit:
+    name: Run pre-commit hooks
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
+    # The same hooks as .pre-commit-config.yaml, run over every file.
+    - name: Run pre-commit
+      run: uvx pre-commit run --all-files --show-diff-on-failure
