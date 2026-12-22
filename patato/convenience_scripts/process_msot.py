@@ -144,7 +144,13 @@ def main():
         )
 
         if do_ipasc_export:
-            from .. import export_to_ipasc
+            try:
+                from ..io.ipasc import export_to_ipasc
+            except ImportError as e:
+                raise ImportError(
+                    "IPASC export requires the optional 'pacfish' package. "
+                    "Install it with: pip install 'patato[ipasc]'"
+                ) from e
 
             export_to_ipasc(data_file)
 
