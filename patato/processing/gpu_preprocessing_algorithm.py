@@ -117,7 +117,9 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
         new_time_series.attributes[PreprocessingAttributeTags.PROCESSING_ALGORITHM] = (
             self.get_algorithm_name()
         )
-        new_time_series.attributes[PreprocessingAttributeTags.WINDOW_SIZE] = self.window
+        new_time_series.attributes[PreprocessingAttributeTags.WINDOW_SIZE] = (
+            self.n_filter
+        )
         new_time_series.attributes[PreprocessingAttributeTags.ENVELOPE_DETECTION] = (
             self.absolute == "abs"
         )
@@ -155,6 +157,7 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
         new_parameters = {}
 
         # Subtract mean
+        time_series = time_series.copy()
         extend = (slice(None, None),) * (time_series.raw_data.ndim - 1) + (None,)
 
         # Subtract mean

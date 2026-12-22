@@ -56,7 +56,13 @@ def read_reconstruction_preset(json_path: str | dict):
         PreprocessingAttributeTags.ENVELOPE_DETECTION, False
     )
 
-    window_size = settings.get(PreprocessingAttributeTags.WINDOW_SIZE, 512)
+    # Not every preprocessor has these options, and their defaults differ
+    options = {}
+    if PreprocessingAttributeTags.WINDOW_SIZE in settings:
+        options["filter_window_size"] = settings[PreprocessingAttributeTags.WINDOW_SIZE]
+    # Whether to do universal backprojection.
+    if settings.get("UBP", False):
+        options["universal_backprojection"] = True
 
     absolute_transformation = "imag"
     if do_envelope_detection:
@@ -87,8 +93,6 @@ def read_reconstruction_preset(json_path: str | dict):
         settings[ReconAttributeTags.RECONSTRUCTION_ALGORITHM]
     ]
 
-    # Whether to do universal backprojection.
-    ubp = settings.get("UBP", False)
     step_1 = preprocessing_algorithm(
         time_factor=time_interpolation_factor,
         detector_factor=detector_interpolation_factor,
@@ -96,9 +100,8 @@ def read_reconstruction_preset(json_path: str | dict):
         hilbert=do_hilbert_transform,
         lp_filter=filter_lowpass,
         hp_filter=filter_highpass,
-        filter_window_size=window_size,
         absolute=absolute_transformation,
-        universal_backprojection=ubp,
+        **options,
     )
     step_2 = reconstruction_algorithm(
         (number_of_pixels_x, number_of_pixels_y, number_of_pixels_z),

@@ -180,8 +180,8 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
         hilbert: bool = True,
         lp_filter: float | None = None,
         hp_filter: float | None = None,
-        filter_window_size: int = 512,
-        window: str = "hann",
+        filter_window_size: int = 1024,
+        window: str | None = None,
         absolute: str | None = None,
         universal_backprojection=False,
     ):
@@ -218,6 +218,8 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
                 self.hilbert,
                 self.lp_filter,
                 self.hp_filter,
+                n_filter=self.n_filter,
+                window=self.window,
             )
         )
 
@@ -254,6 +256,8 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
         )
         if self.absolute == "imag":
             op = jnp.imag
+        elif self.absolute == "abs":
+            op = jnp.abs
         else:
             op = jnp.real
         time_series = op(jnp.fft.ifft(time_series_ft))
@@ -324,8 +328,7 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
         # Sampling frequency
         fs = time_series.attributes["fs"]
 
-        if self.filter is None:
-            self.pre_compute_filter(time_series.shape[-1], fs=fs, irf=irf)
+        self.pre_compute_filter(time_series.shape[-1], fs=fs, irf=irf)
 
         new_detectors = detectors
         if time_series.shape[0] * time_series.shape[1] > PAT_MAXIMUM_BATCH_SIZE != -1:
@@ -363,7 +366,7 @@ class PreProcessor(TimeSeriesProcessingAlgorithm):
         attributes[PreprocessingAttributeTags.PROCESSING_ALGORITHM] = (
             self.get_algorithm_name()
         )
-        attributes[PreprocessingAttributeTags.WINDOW_SIZE] = self.window
+        attributes[PreprocessingAttributeTags.WINDOW_SIZE] = self.n_filter
         attributes[PreprocessingAttributeTags.ENVELOPE_DETECTION] = (
             self.absolute == "abs"
         )
