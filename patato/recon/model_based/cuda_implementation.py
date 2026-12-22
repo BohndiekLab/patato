@@ -9,7 +9,7 @@ except ImportError:
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
-from os.path import dirname, join, exists
+from os.path import dirname, exists, join
 
 import numpy as np
 
@@ -19,7 +19,7 @@ def generate_model(det_x, det_y, dl, dx, nx, x_0, nt):
     # Load the cuda code:
     directory = dirname(__file__)
 
-    with open(join(directory, "generate_model.cu"), "r") as w:
+    with open(join(directory, "generate_model.cu")) as w:
         cuda_code = w.read()
     calculate_element = cp.RawKernel(cuda_code, "calculate_element", jitify=True)
 

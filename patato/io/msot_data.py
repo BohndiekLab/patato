@@ -4,19 +4,20 @@
 from __future__ import annotations
 
 import copy
-from typing import Union, Dict, Tuple, Optional, Sequence, TYPE_CHECKING, Type
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import h5py
 import numpy as np
 import xarray
 
-from .hdf.fileimporter import ReaderInterface, WriterInterface
-from .hdf.hdf5_interface import HDF5Reader, HDF5Writer
 from ..core.image_structures.pa_time_data import PATimeSeries
 from ..core.image_structures.single_image import SingleImage
 from ..core.image_structures.single_parameter_data import SingleParameterData
 from ..utils.roi_operations import get_rim_core_rois
 from ..utils.rois.roi_type import ROI
+from .hdf.fileimporter import ReaderInterface, WriterInterface
+from .hdf.hdf5_interface import HDF5Reader, HDF5Writer
 
 if TYPE_CHECKING:
     try:
@@ -36,7 +37,7 @@ class PAData:
     """
 
     @property
-    def shape(self) -> Tuple[int]:
+    def shape(self) -> tuple[int]:
         """
         Returns the shape of the dataset, minus the image size.
 
@@ -47,7 +48,7 @@ class PAData:
         """
         return self.get_time_series().shape[:-2]
 
-    def __getitem__(self, item: Union[slice, Tuple, None]) -> "PAData":
+    def __getitem__(self, item: slice | tuple | None) -> PAData:
         """
         Slice the photoacoustic data. Choose a particular frame/wavelength etc.
 
@@ -85,7 +86,7 @@ class PAData:
     def is_clinical(self):
         return self.scan_reader.is_clinical()
 
-    def set_default_recon(self, rec_name: Optional[str] = None) -> None:
+    def set_default_recon(self, rec_name: str | None = None) -> None:
         """
         Make all returned data be of a particular reconstruction type.
         It is recommended to run this at the start of analysis scripts.
@@ -99,7 +100,7 @@ class PAData:
         if not (self.default_recon is not None and rec_name is None):
             self.default_recon = rec_name
 
-    def copy(self, cls: Optional[Type["PAData"]] = None) -> PAData:
+    def copy(self, cls: type[PAData] | None = None) -> PAData:
         """
         Copy the pa data with changes given.
 
@@ -148,7 +149,7 @@ class PAData:
 
     def get_overall_correction_factor(
         self,
-    ) -> Union[np.ndarray, Array, xarray.DataArray]:
+    ) -> np.ndarray | Array | xarray.DataArray:
         """
         Return the energy correction factors for the dataset.
 
@@ -159,7 +160,7 @@ class PAData:
         """
         return self.scan_reader.get_correction_factor()
 
-    def get_impulse_response(self) -> Union[np.ndarray, Array]:
+    def get_impulse_response(self) -> np.ndarray | Array:
         """
         Return the time-domain impulse response function.
 
@@ -181,7 +182,7 @@ class PAData:
         """
         return self.get_time_series().shape[-1]
 
-    def get_speed_of_sound(self) -> Union[float, None]:
+    def get_speed_of_sound(self) -> float | None:
         """
         Get the speed of sound of the data if it has been set.
 
@@ -192,7 +193,7 @@ class PAData:
         """
         return self.scan_reader.get_speed_of_sound()
 
-    def get_scan_geometry(self) -> Union[np.ndarray, Array]:
+    def get_scan_geometry(self) -> np.ndarray | Array:
         """
         Get the scan detector geometry.
 
@@ -215,7 +216,7 @@ class PAData:
 
     def get_scan_images(
         self, group: str, ignore_default=False, suffix=""
-    ) -> Union[Dict[Tuple[str, str], ImageSequence], ImageSequence]:
+    ) -> dict[tuple[str, str], ImageSequence] | ImageSequence:
         """
         Get the scan images, e.g. reconstructions or so2 etc.
 
@@ -559,7 +560,7 @@ class PAData:
         interpolate: bool = False,
         get_rim_cores=None,
         rim_core_distance=None,
-    ) -> Dict[Tuple[str, str], "ROI"]:
+    ) -> dict[tuple[str, str], ROI]:
         """
         Get the regions of interest from the dataset.
 
@@ -599,7 +600,7 @@ class PAData:
             output_rois = new_out_rois
         return output_rois
 
-    def delete_recons(self, name=None, recon_groups: Optional[Sequence[str]] = None):
+    def delete_recons(self, name=None, recon_groups: Sequence[str] | None = None):
         """
         Delete the reconstructions.
 
@@ -628,7 +629,7 @@ class PAData:
         self.scan_writer.set_speed_of_sound(c)
 
     def delete_rois(
-        self, name_position: Optional[str] = None, number: Optional[str] = None
+        self, name_position: str | None = None, number: str | None = None
     ) -> None:
         """
         Delete a roi with name and number. If number is None, will delete all.
@@ -643,7 +644,7 @@ class PAData:
         """
         self.scan_writer.delete_rois(name_position, number)
 
-    def add_roi(self, roi_data: "ROI", generated: bool = False) -> None:
+    def add_roi(self, roi_data: ROI, generated: bool = False) -> None:
         """
         Add a region of interest to the hdf5 file.
 
@@ -655,7 +656,7 @@ class PAData:
         self.scan_writer.add_roi(roi_data, generated)
 
     def rename_roi(
-        self, old_name: Union[str, Tuple], new_name: str, new_position: str
+        self, old_name: str | tuple, new_name: str, new_position: str
     ) -> None:
         """
         Rename a region of interest.
@@ -675,7 +676,7 @@ class PAData:
         self.scan_writer.delete_dso2s()
 
     @classmethod
-    def from_hdf5(cls, filename: Union[str, h5py.File], mode: str = "r"):
+    def from_hdf5(cls, filename: str | h5py.File, mode: str = "r"):
         try:
             file = h5py.File(filename, mode)
         except TypeError:

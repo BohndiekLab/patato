@@ -3,7 +3,7 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
-from typing import List, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     import h5py
@@ -26,7 +26,7 @@ class SingleImage(ImageSequence):
     @staticmethod
     def get_ax1_labels_from_hdf5(
         dataset: "h5py.Dataset", file: "h5py.File"
-    ) -> List[str]:
+    ) -> list[str]:
         return [dataset.name.split("/")[-3]]
 
     @staticmethod

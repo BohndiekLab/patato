@@ -3,7 +3,6 @@
 
 import logging
 from collections import deque
-from typing import Tuple
 
 from ..io.hdf.hdf5_interface import HDF5Writer
 from ..io.msot_data import PAData
@@ -14,7 +13,7 @@ def run_batch(start_algorithm, input_data, pa_data, start_dict=None):
     # Set up a queue for running datasets, starting with the input data and the first processing algorithm:
     if start_dict is None:
         start_dict = {}
-    run_queue: deque[Tuple[ProcessingAlgorithm, ProcessingResult, dict]] = deque(
+    run_queue: deque[tuple[ProcessingAlgorithm, ProcessingResult, dict]] = deque(
         [(start_algorithm, input_data, start_dict)]
     )
 

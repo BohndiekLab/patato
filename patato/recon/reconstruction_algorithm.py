@@ -3,17 +3,17 @@
 
 import logging
 from abc import ABC, abstractmethod
-from typing import Sequence, Tuple, Optional, List
+from collections.abc import Sequence
 
 import numpy as np
 
 from ..core.image_structures.pa_time_data import PATimeSeries
 from ..core.image_structures.reconstruction_image import Reconstruction
 from ..io.attribute_tags import ReconAttributeTags
-from ..io.msot_data import PAData, HDF5Tags
+from ..io.msot_data import HDF5Tags, PAData
 from ..processing.processing_algorithm import (
-    TimeSeriesProcessingAlgorithm,
     ProcessingResult,
+    TimeSeriesProcessingAlgorithm,
 )
 
 
@@ -55,7 +55,7 @@ class ReconstructionAlgorithm(TimeSeriesProcessingAlgorithm, ABC):
         speed_of_sound=None,
         geometry=None,
         **kwargs,
-    ) -> Tuple[Reconstruction, dict, Optional[List[ProcessingResult]]]:
+    ) -> tuple[Reconstruction, dict, list[ProcessingResult] | None]:
         from .. import PAT_MAXIMUM_BATCH_SIZE
 
         if speed_of_sound is None and pa_data is not None:

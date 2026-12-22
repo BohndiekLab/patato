@@ -1,7 +1,6 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
-from typing import Tuple, Optional, List, Union
 
 import numpy as np
 
@@ -9,15 +8,15 @@ from ..core.image_structures.reconstruction_image import Reconstruction
 from ..core.image_structures.single_image import SingleImage
 from ..core.image_structures.single_parameter_data import SingleParameterData
 from ..core.image_structures.unmixed_image import UnmixedData
-from ..io.attribute_tags import UnmixingAttributeTags, GCAttributeTags
-from ..io.msot_data import PAData, HDF5Tags
+from ..io.attribute_tags import GCAttributeTags, UnmixingAttributeTags
+from ..io.msot_data import HDF5Tags, PAData
 from ..processing.processing_algorithm import (
-    SpatialProcessingAlgorithm,
     ProcessingResult,
+    SpatialProcessingAlgorithm,
 )
-from ..unmixing.spectra import Spectrum, SPECTRA_NAMES
-from ..utils.time_series_analysis import find_gc_boundaries
+from ..unmixing.spectra import SPECTRA_NAMES, Spectrum
 from ..utils.rois.roi_type import ROI
+from ..utils.time_series_analysis import find_gc_boundaries
 
 
 class SpectralUnmixer(SpatialProcessingAlgorithm):
@@ -55,7 +54,7 @@ class SpectralUnmixer(SpatialProcessingAlgorithm):
 
     def run(
         self, reconstruction: Reconstruction, _, **kwargs
-    ) -> Tuple[UnmixedData, dict, None]:
+    ) -> tuple[UnmixedData, dict, None]:
         # Select the right wavelengths:
         wavelengths = self.wavelengths
         wavelength_indices = np.where(
@@ -88,7 +87,7 @@ class SpectralUnmixer(SpatialProcessingAlgorithm):
 
     def __init__(
         self,
-        chromophores: List[Union[Spectrum, str]],
+        chromophores: list[Spectrum | str],
         wavelengths,
         rescaling_factor=1,
         algorithm_id="",
@@ -221,7 +220,7 @@ class GasChallengeAnalyser(SpatialProcessingAlgorithm):
         pa_data: PAData,
         reference_name=("reference_", "0"),
         **kwargs,
-    ) -> Optional[Tuple[SingleImage, dict, Optional[List[ProcessingResult]]]]:
+    ) -> tuple[SingleImage, dict, list[ProcessingResult] | None] | None:
         """
         This algorithm takes in a so2 time series and a PA data object (pa_data) and returns a tuple containing the
         delta sO2 (change in sO2 between the baseline and the challenge), an empty dictionary (for compatibility with
@@ -347,7 +346,7 @@ class DCEAnalyser(SpatialProcessingAlgorithm):
         pa_data: PAData,
         reference_name=("reference_", "0"),
         **kwargs,
-    ) -> Optional[Tuple[SingleImage, dict, Optional[List[ProcessingResult]]]]:
+    ) -> tuple[SingleImage, dict, list[ProcessingResult] | None] | None:
         if type(reference_name) == ROI:
             roi_reference = reference_name
         else:

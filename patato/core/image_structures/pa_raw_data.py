@@ -6,7 +6,6 @@
 from abc import ABC
 from typing import TYPE_CHECKING
 
-
 from ...core.image_structures.image_sequence import DataSequence
 from ...io.attribute_tags import HDF5Tags
 

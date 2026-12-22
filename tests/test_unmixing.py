@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from patato import Reconstruction, SO2Calculator, SpectralUnmixer, THbCalculator, PAData
+from patato import PAData, Reconstruction, SO2Calculator, SpectralUnmixer, THbCalculator
 
 
 class TestUnmixing(unittest.TestCase):

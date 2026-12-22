@@ -3,22 +3,21 @@
 
 from __future__ import annotations
 
-from typing import Union, TYPE_CHECKING, Tuple, Optional
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from .processing_algorithm import TimeSeriesProcessingAlgorithm, ProcessingResult
+from .processing_algorithm import ProcessingResult, TimeSeriesProcessingAlgorithm
 
 if TYPE_CHECKING:
     from ..io.msot_data import PAData
 
-from ..core.image_structures.pa_time_data import PATimeSeries
-
-from scipy.fft import fft, ifft, fftshift, fftfreq
-
-from ..io.attribute_tags import PreprocessingAttributeTags
+from scipy.fft import fft, fftfreq, fftshift, ifft
 
 from patato.unmixing.spectra import SPECTRA_NAMES
+
+from ..core.image_structures.pa_time_data import PATimeSeries
+from ..io.attribute_tags import PreprocessingAttributeTags
 
 
 class NumpyPreProcessor(TimeSeriesProcessingAlgorithm):
@@ -34,7 +33,7 @@ class NumpyPreProcessor(TimeSeriesProcessingAlgorithm):
         return "CPU Standard Preprocessor"
 
     @staticmethod
-    def get_hdf5_group_name() -> Union[str, None]:
+    def get_hdf5_group_name() -> str | None:
         """
         Return the name of the group in the HDF5 file.
 
@@ -53,8 +52,8 @@ class NumpyPreProcessor(TimeSeriesProcessingAlgorithm):
         lp_filter=None,
         hp_filter=None,
         filter_window_size=512,
-        window: Union[str, None] = "hann",
-        absolute: Union[bool, str] = None,
+        window: str | None = "hann",
+        absolute: bool | str = None,
         couplant_correction=None,
         couplant_path_length=0,
     ):
@@ -83,7 +82,7 @@ class NumpyPreProcessor(TimeSeriesProcessingAlgorithm):
         irf=None,
         detectors=None,
         **kwargs,
-    ) -> Tuple["PATimeSeries", dict, Optional[ProcessingResult]]:
+    ) -> tuple[PATimeSeries, dict, ProcessingResult | None]:
         if irf is None:
             irf = pa_data.get_impulse_response()
         if detectors is None:
@@ -150,7 +149,7 @@ class NumpyPreProcessor(TimeSeriesProcessingAlgorithm):
         detectors,
         overall_correction_factor,
         **kwargs,
-    ) -> Tuple[PATimeSeries, dict]:
+    ) -> tuple[PATimeSeries, dict]:
         new_parameters = {}
 
         # Subtract mean
@@ -189,7 +188,7 @@ class NumpyPreProcessor(TimeSeriesProcessingAlgorithm):
 
     def interpolate(
         self, time_series: PATimeSeries, detectors, exact_ratios=True
-    ) -> Tuple[PATimeSeries, dict]:
+    ) -> tuple[PATimeSeries, dict]:
         # Interpolate the data in the time and detector domains.
         # Interpolate in the detector domain
         if self.time_factor == 1 and self.detector_factor == 1:

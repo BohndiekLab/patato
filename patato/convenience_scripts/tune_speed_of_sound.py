@@ -1,18 +1,17 @@
 import glob
 import json
+import os
+import tkinter as tk
 from pathlib import Path
+from tkinter import Listbox, filedialog, messagebox
 
+import customtkinter as ctk
 import matplotlib.pyplot as plt
 
-import tkinter as tk
-from tkinter import filedialog, Listbox, messagebox
-import customtkinter as ctk
-
 from .. import PAData
-from ..recon import get_default_recon_preset
 from ..io.json.json_reading import read_reconstruction_preset
+from ..recon import get_default_recon_preset
 
-import os
 try:
     from matplotlib.backends.backend_tkagg import (
         FigureCanvasTkAgg,
@@ -320,7 +319,7 @@ class HDF5ViewerApp:
             except Exception as e:
                 import traceback
 
-                self.show_error_message(f"Error loading HDF5 file: {str(e)}")
+                self.show_error_message(f"Error loading HDF5 file: {e!s}")
                 traceback.print_exception(type(e), e, e.__traceback__)
 
     def show_error_message(self, message):

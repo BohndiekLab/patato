@@ -3,9 +3,10 @@
 
 import unittest
 
-import numpy as np
-from patato import DefaultMSOTPreProcessor, ReferenceBackprojection, PAData, iTheraMSOT
 import matplotlib.pyplot as plt
+import numpy as np
+
+from patato import DefaultMSOTPreProcessor, PAData, ReferenceBackprojection, iTheraMSOT
 
 
 class TestITheraImport(unittest.TestCase):

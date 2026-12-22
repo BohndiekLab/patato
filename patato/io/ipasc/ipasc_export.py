@@ -9,7 +9,7 @@ class PatHDF5AdapterToIPASCFormat(pf.BaseAdapter):
 
     def __init__(self, hdf5_file):
         self.hdf5_file = hdf5_file
-        super(PatHDF5AdapterToIPASCFormat, self).__init__()
+        super().__init__()
 
     def generate_binary_data(self) -> np.ndarray:
         # iThera definition: [frames, wavelengths, detectors, time_series]

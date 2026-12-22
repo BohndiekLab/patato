@@ -4,10 +4,10 @@
 import unittest
 from os.path import join, split
 
-from patato import SpectralUnmixer, PreProcessor
+from patato import PreProcessor, SpectralUnmixer
 from patato.io.json.json_reading import read_reconstruction_preset, read_unmixing_preset
-from patato.processing.preprocessing_algorithm import NumpyPreProcessor
 from patato.processing.gpu_preprocessing_algorithm import GPUMSOTPreProcessor
+from patato.processing.preprocessing_algorithm import NumpyPreProcessor
 
 
 class TestJSONLoading(unittest.TestCase):

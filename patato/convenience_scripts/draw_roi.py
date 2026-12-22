@@ -1,17 +1,16 @@
 import glob
-from pathlib import Path
-
-import matplotlib.pyplot as plt
-
+import os
 import tkinter as tk
-from tkinter import filedialog, Listbox, messagebox
+from pathlib import Path
+from tkinter import Listbox, filedialog, messagebox
+
 import customtkinter as ctk
+import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.widgets import PolygonSelector
-from .. import PAData, ROI
-from ..utils.roi_operations import ROI_NAMES, REGION_COLOURS, close_loop
 
-import os
+from .. import ROI, PAData
+from ..utils.roi_operations import REGION_COLOURS, ROI_NAMES, close_loop
 
 try:
     from matplotlib.backends.backend_tkagg import (
@@ -418,7 +417,7 @@ class HDF5ViewerApp:
             except Exception as e:
                 import traceback
 
-                self.show_error_message(f"Error loading HDF5 file: {str(e)}")
+                self.show_error_message(f"Error loading HDF5 file: {e!s}")
                 traceback.print_exception(type(e), e, e.__traceback__)
 
     def show_error_message(self, message):

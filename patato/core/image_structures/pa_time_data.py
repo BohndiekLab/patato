@@ -2,10 +2,10 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
+
 import numpy as np
-import xarray
-from typing import Optional
 import numpy.typing as npt
+import xarray
 
 from ..image_structures.pa_raw_data import PARawData
 
@@ -53,7 +53,7 @@ class PATimeSeries(PARawData):
         dataset: npt.ArrayLike,
         wavelengths: npt.ArrayLike,
         fs: float,
-        speed_of_sound: Optional[float] = None,
+        speed_of_sound: float | None = None,
     ):
         """
         Create a PATimeSeries class from a NumPy array.

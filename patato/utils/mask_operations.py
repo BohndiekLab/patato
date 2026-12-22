@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-from typing import List
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -14,7 +13,7 @@ import numpy as np
 
 def to_binary_mask(vertices, min_x, max_x, nx, min_y, max_y, ny):
     from matplotlib import path
-    from shapely.geometry import Polygon, Point, MultiPolygon
+    from shapely.geometry import MultiPolygon, Point, Polygon
 
     if isinstance(vertices, (np.ndarray, list)):
         vert_path = path.Path(vertices, closed=False)
@@ -33,7 +32,7 @@ def to_binary_mask(vertices, min_x, max_x, nx, min_y, max_y, ny):
 
 
 def get_polygon_mask(p, fov_x, fov_y, nx, ny):
-    from shapely.geometry import Polygon, MultiPolygon
+    from shapely.geometry import MultiPolygon, Polygon
 
     if not isinstance(fov_x, (list, tuple, np.ndarray)):
         fov_x = [-fov_x / 2, fov_x / 2]
@@ -70,7 +69,7 @@ def get_polygon_mask(p, fov_x, fov_y, nx, ny):
 
 
 def generate_mask(vertices, fov_x, nx, fov_y=None, ny=None):
-    from shapely.geometry import Polygon, MultiPolygon
+    from shapely.geometry import MultiPolygon, Polygon
 
     if fov_y is None:
         fov_y = fov_x
@@ -87,14 +86,15 @@ def generate_mask(vertices, fov_x, nx, fov_y=None, ny=None):
     return mask
 
 
-def interpolate_rois(rois: List["ROI"], z_positions):
+def interpolate_rois(rois: list[ROI], z_positions):
     if len(rois) <= 1 or all([rois[0].z == r.z for r in rois]):
         return []
     from itk import (
         MorphologicalContourInterpolator,
-        image_view_from_array,
         array_view_from_image,
+        image_view_from_array,
     )
+
     from .rois.roi_type import ROI
 
     buffer = 10

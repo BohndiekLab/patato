@@ -9,9 +9,8 @@ import json
 import logging
 import os
 
-from .. import PAData
+from .. import PAData, read_reconstruction_preset
 from ..recon import get_default_recon_preset
-from .. import read_reconstruction_preset
 from ..utils import sort_key
 from ..utils.pipeline import run_pipeline
 

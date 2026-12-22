@@ -1,11 +1,11 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
-from scipy.special import hankel1
 from scipy.interpolate import RectBivariateSpline
+from scipy.special import hankel1
 
 from .reconstruction_algorithm import ReconstructionAlgorithm
 

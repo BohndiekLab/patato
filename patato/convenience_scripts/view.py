@@ -7,10 +7,11 @@ from os.path import join, split
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.widgets import Slider, RangeSlider
+from matplotlib.widgets import RangeSlider, Slider
+
 from .. import PAData
-from ..utils import sort_key
 from ..core.image_structures.single_parameter_data import SingleParameterData
+from ..utils import sort_key
 
 
 def init_argparse():

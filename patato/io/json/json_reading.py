@@ -2,20 +2,19 @@
 #  License: MIT
 
 import json
-from typing import Union, Optional
 
+from ...processing.preprocessing_types import PREPROCESSING_NAMES
+from ...recon import RECONSTRUCTION_NAMES
+from ...unmixing.unmixer import SO2Calculator, SpectralUnmixer, THbCalculator
 from ..attribute_tags import (
     PreprocessingAttributeTags,
-    UnmixingAttributeTags,
     ReconAttributeTags,
+    UnmixingAttributeTags,
 )
 from ..msot_data import PAData
-from ...processing.preprocessing_types import PREPROCESSING_NAMES
-from ...unmixing.unmixer import SpectralUnmixer, SO2Calculator, THbCalculator
-from ...recon import RECONSTRUCTION_NAMES
 
 
-def read_reconstruction_preset(json_path: Union[str, dict]):
+def read_reconstruction_preset(json_path: str | dict):
     """
     Load and parse the reconstruction preset from the specified JSON file or dictionary.
 
@@ -111,7 +110,7 @@ def read_reconstruction_preset(json_path: Union[str, dict]):
 
 
 def read_unmixing_preset(
-    json_path: Union[str, dict], example_data: Optional[PAData], **kwargs
+    json_path: str | dict, example_data: PAData | None, **kwargs
 ):
     """
     Load and parse the unmixing preset from the specified JSON file or dictionary.

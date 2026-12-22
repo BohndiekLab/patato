@@ -3,7 +3,7 @@
 
 import argparse
 import glob
-from os.path import split, join
+from os.path import join, split
 
 from .. import PAData
 from ..utils import sort_key

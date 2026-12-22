@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from typing import Union, TYPE_CHECKING, Tuple, Optional
+from typing import TYPE_CHECKING
 
 from .processing_algorithm import ProcessingResult, TimeSeriesProcessingAlgorithm
 
@@ -14,14 +14,16 @@ from ..core.image_structures.pa_time_data import PATimeSeries
 
 try:
     import cupy as cp
-    from cupy.fft import fft, ifft, fftshift, fftfreq
+    from cupy.fft import fft, fftfreq, fftshift, ifft
 except ImportError:
     cp = None
 
-from ..io.attribute_tags import PreprocessingAttributeTags
-import time
-from patato.unmixing.spectra import SPECTRA_NAMES
 import logging
+import time
+
+from patato.unmixing.spectra import SPECTRA_NAMES
+
+from ..io.attribute_tags import PreprocessingAttributeTags
 
 
 class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
@@ -30,7 +32,7 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
         return "GPU Standard Preprocessor"
 
     @staticmethod
-    def get_hdf5_group_name() -> Union[str, None]:
+    def get_hdf5_group_name() -> str | None:
         return None
 
     def __init__(
@@ -42,8 +44,8 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
         lp_filter=None,
         hp_filter=None,
         filter_window_size=512,
-        window: Union[str, None] = "hann",
-        absolute: Union[bool, str] = None,
+        window: str | None = "hann",
+        absolute: bool | str = None,
         couplant_correction=None,
         couplant_path_length=0,
     ):
@@ -72,7 +74,7 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
         irf=None,
         detectors=None,
         **kwargs,
-    ) -> Tuple["PATimeSeries", dict, Optional[ProcessingResult]]:
+    ) -> tuple[PATimeSeries, dict, ProcessingResult | None]:
         if irf is None:
             irf = pa_data.get_impulse_response()
         if detectors is None:
@@ -149,7 +151,7 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
         detectors,
         overall_correction_factor,
         **kwargs,
-    ) -> Tuple[PATimeSeries, dict]:
+    ) -> tuple[PATimeSeries, dict]:
         new_parameters = {}
 
         # Subtract mean
@@ -200,7 +202,7 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
 
     def interpolate(
         self, time_series: PATimeSeries, detectors, exact_ratios=True
-    ) -> Tuple[PATimeSeries, dict]:
+    ) -> tuple[PATimeSeries, dict]:
         # Interpolate the data in the time and detector domains.
         # Interpolate in the detector domain
         if self.time_factor == 1 and self.detector_factor == 1:

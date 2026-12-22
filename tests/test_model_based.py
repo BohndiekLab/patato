@@ -2,10 +2,9 @@
 #  License: MIT
 import unittest
 
-import patato as pat
-
 import numpy as np
 
+import patato as pat
 from patato import PAData
 
 

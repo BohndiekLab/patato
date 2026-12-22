@@ -1,13 +1,12 @@
 #  Copyright (c) Thomas Else 2023-25.
 #  License: MIT
 
-import os
 import glob
-from os.path import join, dirname, split
+import os
+from os.path import dirname, join, split
 
 from ..io.ithera.read_ithera import iTheraMSOT
 from ..io.simpa.read_simpa import SimpaImporter
-
 from ..utils import sort_key
 
 
@@ -28,11 +27,9 @@ def convert_ithera_msot_binary_to_hdf5(
     :param update: if True, the file will be processed again, even if an hdf5 file containing raw data with the desired
                    output name already exists at the output_path location.
     """
-    scan_paths = list(
-        sorted(
+    scan_paths = sorted(
             glob.glob(join(input_path, "**", "Scan_*/"), recursive=True), key=sort_key
         )
-    )
     if len(scan_paths) < 1:
         print("Found no scans in the input path.")
     errors = []
@@ -84,11 +81,9 @@ def convert_simpa(
     use_user_defined_scan_name
     slice_n
     """
-    scan_paths = list(
-        sorted(
+    scan_paths = sorted(
             glob.glob(join(input_path, "**", "*.hdf5"), recursive=True), key=sort_key
         )
-    )
     if len(scan_paths) < 1:
         print("Found no scans in the input path.")
 
@@ -102,7 +97,7 @@ def convert_simpa(
         if use_user_defined_scan_name:
             scan_name = user_defined_scan_name
         else:
-            scan_name = f"Scan_{str(i)}"
+            scan_name = f"Scan_{i!s}"
             i += 1
 
         scan_name = join(dirname(dirname(scan_path))[len(input_path) + 1 :], scan_name)

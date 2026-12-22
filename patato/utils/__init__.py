@@ -9,10 +9,9 @@ This module provides utility functions for PATATO that are used in several other
 """
 
 from os.path import split
-from typing import Tuple
 
 
-def sort_key(file: str) -> Tuple[int, str]:
+def sort_key(file: str) -> tuple[int, str]:
     """
     Parameters
     ----------

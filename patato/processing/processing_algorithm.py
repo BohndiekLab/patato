@@ -4,13 +4,12 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Optional
-from typing import Union, List, Any, Tuple
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ..io.msot_data import PAData
     from ..core.image_structures.image_sequence import ImageSequence
     from ..core.image_structures.pa_time_data import PATimeSeries
+    from ..io.msot_data import PAData
 
 
 class ProcessingResult(ABC):
@@ -51,15 +50,15 @@ class ProcessingResult(ABC):
 
 class ProcessingAlgorithm(ABC):
     def __init__(self):
-        self.children: List["ProcessingAlgorithm"] = []
+        self.children: list[ProcessingAlgorithm] = []
 
     @abstractmethod
     def run(
         self, input_data: Any, pa_data: PAData, **kwargs
-    ) -> Optional[Tuple[ProcessingResult, dict, Optional[List[ProcessingResult]]]]:
+    ) -> tuple[ProcessingResult, dict, list[ProcessingResult] | None] | None:
         pass
 
-    def add_child(self, child: "ProcessingAlgorithm"):
+    def add_child(self, child: ProcessingAlgorithm):
         self.children.append(child)
 
 
@@ -73,7 +72,7 @@ class TimeSeriesProcessingAlgorithm(ProcessingAlgorithm, ABC):
 
     @staticmethod
     @abstractmethod
-    def get_algorithm_name() -> Union[str, None]:
+    def get_algorithm_name() -> str | None:
         pass
 
 
@@ -86,5 +85,5 @@ class SpatialProcessingAlgorithm(ProcessingAlgorithm, ABC):
     def run(self, spatial_data: ImageSequence, pa_data: PAData, **kwargs):
         pass
 
-    def get_algorithm_id(self) -> Union[str, None]:
+    def get_algorithm_id(self) -> str | None:
         return self.algorithm_id
