@@ -113,14 +113,16 @@ def main():
             verticalalignment="bottom",
         )
 
-        def update(_):
+        # Bind the per-file widgets and artists as default arguments, so that the
+        # callbacks keep using this file's objects on later iterations of the loop.
+        def update(_, frame=frame, wavelength=wavelength, recon=recon, p=p, fig=fig):
             nonlocal frame_n, wl
             frame_n = frame.val
             wl = wavelength.val
             p.set_data(np.squeeze(recon[frame_n, wl]))
             fig.canvas.draw()
 
-        def update_clim(val):
+        def update_clim(val, vlinea=vlinea, vlineb=vlineb, p=p):
             cmin = val[0]
             cmax = val[1]
             vlinea.set_data(([cmin, cmin], [0, 1]))

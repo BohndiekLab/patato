@@ -38,7 +38,7 @@ def slice_1d(data, test_data, slices, dim=-1):
 
 
 class ReaderInterface(metaclass=ABCMeta):
-    def close(self):
+    def close(self):  # noqa: B027  (optional hook for subclasses)
         pass
 
     def is_clinical(self):
@@ -141,9 +141,9 @@ class ReaderInterface(metaclass=ABCMeta):
             np.arange(dataset.shape[2]),
             np.arange(dataset.shape[3]),
         ]
-        coordinates = {a: b for a, b in zip(dims, dim_coords)}
+        coordinates = dict(zip(dims, dim_coords, strict=False))
         new_cls = cls(
-            da.from_array(dataset, chunks=(1,) + dataset.shape[1:]),
+            da.from_array(dataset, chunks=(1, *dataset.shape[1:])),
             dims,
             coordinates,
             attributes,
@@ -294,7 +294,7 @@ class ReaderInterface(metaclass=ABCMeta):
 
 
 class WriterInterface(metaclass=ABCMeta):
-    def close(self):
+    def close(self):  # noqa: B027  (optional hook for subclasses)
         pass
 
     def save_file(self, reader: ReaderInterface):

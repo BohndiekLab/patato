@@ -93,7 +93,7 @@ class ReconstructionAlgorithm(TimeSeriesProcessingAlgorithm, ABC):
             new_recons = []
             ts_raw = time_series.raw_data
             shape = ts_raw.shape
-            ts_raw = ts_raw.reshape((-1,) + shape[-2:])
+            ts_raw = ts_raw.reshape((-1, *shape[-2:]))
             for i in range(0, ts_raw.shape[0], PAT_MAXIMUM_BATCH_SIZE):
                 raw = self.reconstruct(
                     ts_raw[i : i + PAT_MAXIMUM_BATCH_SIZE],

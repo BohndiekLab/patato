@@ -215,11 +215,11 @@ class ModelBasedReconstruction(ReconstructionAlgorithm):
             self._model = None
             self._indices = None
             warnings.warn(
-                "Model matrix has not been precomputed, as insufficient information was supplied."
+                "Model matrix has not been precomputed, as insufficient information was supplied.", stacklevel=2
             )
         warnings.warn(
             "This class is experimental. If you would like to contribute to further development of this "
-            "approach, please get in touch."
+            "approach, please get in touch.", stacklevel=2
         )
 
     def pre_prepare_data(self, x: PATimeSeries):
@@ -307,8 +307,8 @@ class ModelBasedReconstruction(ReconstructionAlgorithm):
         # Reverse output shape to be (z, y, x) order
         output_shape = tuple(output_shape[::-1])
 
-        t = t.reshape((np.prod(t.shape[:-2]),) + t.shape[-2:])
-        output = np.zeros((t.shape[0],) + output_shape)
+        t = t.reshape((np.prod(t.shape[:-2]), *t.shape[-2:]))
+        output = np.zeros((t.shape[0], *output_shape))
 
         for i, t0 in enumerate(tqdm(t)):
             result = model(t0.flatten()).reshape(output_shape)

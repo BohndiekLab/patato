@@ -41,7 +41,7 @@ def generate_model(det_x, det_y, dl_0, dl_1, y_cutoff, dx, nx, x_0, nt):
 
     positions = cp.repeat(cp.arange(nx * nx)[:, None], ntpixel, axis=-1).flatten()
 
-    for detx, dety in zip(det_x, det_y):
+    for detx, dety in zip(det_x, det_y, strict=False):
         i += 1
         # TODO: optimise the block/grid size below.
         calculate_element(

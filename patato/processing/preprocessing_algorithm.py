@@ -53,7 +53,7 @@ class NumpyPreProcessor(TimeSeriesProcessingAlgorithm):
         hp_filter=None,
         filter_window_size=512,
         window: str | None = "hann",
-        absolute: bool | str = None,
+        absolute: bool | str | None = None,
         couplant_correction=None,
         couplant_path_length=0,
     ):

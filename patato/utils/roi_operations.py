@@ -32,7 +32,7 @@ def split_roi_left_right(data: "PAData", base_roi="", split_template="unnamed"):
 
     template_polygon = template_data.get_polygon()
     output = []
-    for (name, number), roi in data_rois.items():
+    for (name, _number), roi in data_rois.items():
         if roi.position != "" or roi.generated:
             continue
         if base_roi in name:
@@ -84,7 +84,7 @@ ROI_NAMES = [
 REGION_COLOURS = matplotlib.cm.hsv(np.linspace(0, 1, len(ROI_NAMES)))
 
 REGION_COLOUR_MAP = defaultdict(lambda: REGION_COLOURS[-1])
-for x, y in zip(ROI_NAMES, REGION_COLOURS):
+for x, y in zip(ROI_NAMES, REGION_COLOURS, strict=False):
     REGION_COLOUR_MAP[x] = y
 
 

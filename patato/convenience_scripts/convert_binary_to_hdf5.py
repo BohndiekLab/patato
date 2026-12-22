@@ -5,12 +5,11 @@
 
 import argparse
 
+from ..io.hdf5_converter import convert_ithera_msot_binary_to_hdf5
+
 
 def strtobool(x):
     return x == "True"
-
-
-from ..io.hdf5_converter import convert_ithera_msot_binary_to_hdf5
 
 
 def main():

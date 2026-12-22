@@ -50,7 +50,7 @@ class TestHDF5Load(unittest.TestCase):
     def test_from_hdf5_dataset(self):
         r = self.pa_data.get_scan_reconstructions()
         self.assertEqual(len(r), 1)
-        self.assertEqual(list(r.keys())[0], ("test_recon", "0"))
+        self.assertEqual(next(iter(r.keys())), ("test_recon", "0"))
         self.assertEqual(
             self.pa_data.get_scan_reconstructions()[
                 ("test_recon", "0")

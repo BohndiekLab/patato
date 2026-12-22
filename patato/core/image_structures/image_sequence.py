@@ -150,7 +150,7 @@ class DataSequence(ProcessingResult, ABC):
     def imshow(
         self,
         ax=None,
-        roi_mask: tuple[ROI, Iterable[ROI]] = None,
+        roi_mask: tuple[ROI, Iterable[ROI]] | None = None,
         mask_roi=True,
         cmap=None,
         scale_kwargs=None,
@@ -224,13 +224,13 @@ class DataSequence(ProcessingResult, ABC):
         if scalebar:
             from matplotlib_scalebar.scalebar import ScaleBar
 
-            scale_kwargs_defaults = dict(
-                length_fraction=0.1,
-                location="lower right",
-                font_properties=dict(size="xx-small"),
-                box_alpha=0.0,
-                color="w",
-            )
+            scale_kwargs_defaults = {
+                "length_fraction": 0.1,
+                "location": "lower right",
+                "font_properties": {"size": "xx-small"},
+                "box_alpha": 0.0,
+                "color": "w",
+            }
             scale_kwargs_defaults.update(scale_kwargs)
             scalebar = ScaleBar(1, "m", **scale_kwargs_defaults)
             ax.add_artist(scalebar)
@@ -269,7 +269,7 @@ class DataSequence(ProcessingResult, ABC):
     @property
     def raw_data(self):
         # TODO: check if this has side effects in future. Previously, this said if type(self.da.data) == Array:
-        if type(self.da.variable._data) == DaskArray:
+        if isinstance(self.da.variable._data, DaskArray):
             return np.array(self.da.data)
         else:
             return self.da.variable._data
@@ -362,7 +362,7 @@ class ImageSequence(DataSequence):
             ReconAttributeTags.Z_FIELD_OF_VIEW,
         ]
         fov = np.array([self.attributes.get(tag, None) for tag in fov_tags])
-        if all([x is None for x in fov_tags]):
+        if all(x is None for x in fov_tags):
             # Old-style data
             n_pixels = self.raw_data.shape[-3:]
             fov = np.array(
@@ -404,7 +404,7 @@ class ImageSequence(DataSequence):
 
         xs = [
             np.linspace(x, y, N)
-            for (x, y), N in zip(field_of_view, raw_data.shape[-3:][::-1])
+            for (x, y), N in zip(field_of_view, raw_data.shape[-3:][::-1], strict=False)
         ]
 
         dims = ["frames", "z", "y", "x"]

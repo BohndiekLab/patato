@@ -60,6 +60,6 @@ def main():
 
     print(
         tabulate(
-            zip(fnames, names, cs), headers=["File Name", "Scan Name", "Speed of Sound"]
+            zip(fnames, names, cs, strict=False), headers=["File Name", "Scan Name", "Speed of Sound"]
         )
     )

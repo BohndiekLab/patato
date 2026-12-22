@@ -333,7 +333,7 @@ class HDF5ViewerApp:
                 or draw_all_rois
             ):
                 colour = "C0"
-                for k, c in zip(ROI_NAMES, REGION_COLOURS):
+                for k, c in zip(ROI_NAMES, REGION_COLOURS, strict=False):
                     if k in r:
                         colour = c
 
@@ -385,7 +385,7 @@ class HDF5ViewerApp:
                     recon = pa_data.get_scan_reconstructions()
 
                     # Change this so that you can view different reconstructions
-                    recon = recon[list(recon.keys())[0]]
+                    recon = recon[next(iter(recon.keys()))]
 
                     # Update the frame and wavelength sliders.
                     self.slider1.configure(
@@ -470,7 +470,7 @@ class HDF5ViewerApp:
         self.toggle_drawing()
         if self.drawing:
             self.polygon_selector = PolygonSelector(
-                self.ax, self.poly_onselect, props=dict(color="r")
+                self.ax, self.poly_onselect, props={"color": "r"}
             )
         else:
             self.polygon_selector.set_visible(False)

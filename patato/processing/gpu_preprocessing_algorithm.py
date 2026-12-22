@@ -45,7 +45,7 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
         hp_filter=None,
         filter_window_size=512,
         window: str | None = "hann",
-        absolute: bool | str = None,
+        absolute: bool | str | None = None,
         couplant_correction=None,
         couplant_path_length=0,
     ):
@@ -232,7 +232,7 @@ class GPUMSOTPreProcessor(TimeSeriesProcessingAlgorithm):
             )
 
         new_signal = cp.zeros(
-            signal.shape[:-2] + (new_detector_ind.shape[0], new_samp_ind.shape[0]),
+            (*signal.shape[:-2], new_detector_ind.shape[0], new_samp_ind.shape[0]),
             dtype=signal.dtype,
         )
         t = time.time()

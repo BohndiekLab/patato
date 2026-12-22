@@ -99,7 +99,7 @@ def run_pipeline(
         if not results:
             results = batch_results
         else:
-            results = [r + b for r, b in zip(results, batch_results)]
+            results = [r + b for r, b in zip(results, batch_results, strict=False)]
 
         # Concatenate all the side-results.
         if batch_additional_results is not None:
@@ -107,7 +107,7 @@ def run_pipeline(
                 additional_results = batch_additional_results
             else:
                 additional_results = [
-                    r + b for r, b in zip(additional_results, batch_additional_results)
+                    r + b for r, b in zip(additional_results, batch_additional_results, strict=False)
                 ]
 
     # Get the output data writer

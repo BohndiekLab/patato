@@ -56,7 +56,7 @@ def main():
         data = PAData.from_hdf5(file, "r+")
         scan_name = data.get_scan_name().lower()
         prefices = prefix.lower().split(",")
-        if not any([x in scan_name for x in prefices]):
+        if not any(x in scan_name for x in prefices):
             continue
         data.clear_dso2()
         print(scan_name, file)

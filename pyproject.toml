@@ -107,27 +107,6 @@ select = [
     "C4",   # flake8-comprehensions
     "RUF",  # ruff-specific
 ]
-# Existing findings, to be fixed and removed from this list over time. New code
-# should not add to them.
-ignore = [
-    "E402",    # module-level import not at top of file
-    "E721",    # compare types with isinstance() rather than ==
-    "E741",    # ambiguous variable name
-    "B007",    # unused loop control variable
-    "B019",    # lru_cache on a method
-    "B023",    # closure over a loop variable
-    "B027",    # empty method in an abstract base class
-    "B028",    # warnings.warn without stacklevel
-    "B905",    # zip() without strict=
-    "C408",    # dict()/list() calls instead of literals
-    "C414",
-    "C416",
-    "C419",
-    "RUF005",  # use unpacking instead of concatenation
-    "RUF013",  # implicit Optional
-    "RUF015",
-    "RUF059",
-]
 
 [tool.ruff.lint.per-file-ignores]
 # Import order in package __init__ files is significant (circular imports), so
