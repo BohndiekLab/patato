@@ -9,6 +9,10 @@ on:
   workflow_call:
   workflow_dispatch:
 
+# The jobs only need to read the repository.
+permissions:
+  contents: read
+
 # Cancel superseded runs on the same PR; never cancel runs on main/releases.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
