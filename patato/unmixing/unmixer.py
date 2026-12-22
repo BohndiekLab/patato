@@ -57,9 +57,12 @@ class SpectralUnmixer(SpatialProcessingAlgorithm):
     ) -> tuple[UnmixedData, dict, None]:
         # Select the right wavelengths:
         wavelengths = self.wavelengths
+        # In the order of self.wavelengths, to match the spectra
         wavelength_indices = np.where(
-            np.isclose(reconstruction.wavelengths[:, None], wavelengths[None, :])
-        )[0]
+            np.isclose(wavelengths[:, None], reconstruction.wavelengths[None, :])
+        )[1]
+        if len(wavelength_indices) != len(wavelengths):
+            raise ValueError("The scan does not have all of the unmixing wavelengths.")
 
         # Get the reconstructed data
         recon_data = reconstruction[:, wavelength_indices].raw_data
@@ -93,9 +96,9 @@ class SpectralUnmixer(SpatialProcessingAlgorithm):
         algorithm_id="",
     ):
         super().__init__(algorithm_id)
-        for i, c in enumerate(chromophores):
-            if isinstance(c, str):
-                chromophores[i] = SPECTRA_NAMES[c]
+        chromophores = [
+            SPECTRA_NAMES[c] if isinstance(c, str) else c for c in chromophores
+        ]
         spectra = np.array([c.get_spectrum(wavelengths) for c in chromophores])
         spectra = np.atleast_2d(spectra)
         self.chromophore_names = np.array([c.get_name() for c in chromophores])
@@ -140,6 +143,8 @@ class SO2Calculator(SpatialProcessingAlgorithm):
         if self.nan_invalid:
             so2[so2 > 1] = np.nan
             so2[so2 < 0] = np.nan
+            # Hb and HbO2 both negative give a ratio between 0 and 1
+            so2[thb[:, None] < 0] = np.nan
         output_data = SingleParameterData(
             so2.astype(np.float32),
             ["so2"],
