@@ -39,16 +39,6 @@ def get_default_recon_preset(data: PAData):
     import numpy as np
     import os
 
-    try:
-        import pyopencl as cl
-
-        CPU = not any(
-            len(platform.get_devices(device_type=cl.device_type.GPU)) > 0
-            for platform in cl.get_platforms()
-        )
-    except ImportError:
-        cl = None
-        CPU = False  # Should this maybe be true?
     root_folder = os.path.join(
         os.path.dirname(os.path.realpath(__file__)), "recon_presets"
     )
@@ -58,8 +48,6 @@ def get_default_recon_preset(data: PAData):
         preset += "backproject_standard"
     else:
         preset += "backproject_clinical"
-    if CPU:
-        preset += "_CPU"
 
     # Get axes:
     axes = ""
