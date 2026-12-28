@@ -54,7 +54,7 @@ jobs:
           - os: windows-latest
             pythons: ["3.11", "3.14"]
             experimental: false
-          - os: macos-15
+          - os: macos-26
             pythons: ["3.11", "3.14"]
             experimental: true
 
